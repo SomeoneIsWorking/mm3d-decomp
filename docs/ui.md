@@ -152,6 +152,39 @@ Return `btn_return_l` at (0, 202). The icons are the page's own widgets, so they
 screen at 0.86 with Return and Options kept at full size, the game hit-tested Options where it was
 drawn (the Options screen opened) and Return (back to play) (z3d-mods gear4 to gear6).
 
+## Bombers' Notebook
+
+`ScheduleScreen_Draw` (0x5B3FF8, `gScheduleUiScreen` 0x6F6B3C, its vtable 0x63A3BC's tenth entry)
+draws only while its context's +4 points at an object whose +0x16C points at one with 4 at +0x13D.
+It queues `topBackground` on 2 and `touchBackground` on 4, runs `drawTop` and `drawTouch` (each a
+pointer to member function: the function, then the adjustment to `this` times two, odd for a
+vtable offset), then queues `titleBar` on 2 and, while `prompt` is not 0xFF or `promptState`'s
+byte at +8 is set, `promptLayout` on 2 at order 1. The update (0x5B475C) runs the same pairs at
++0x790 and +0x798. The modes install them from the tables at 0x620E14 and 0x620F00:
+
+| Draw | Queues | Installed by | Seen |
+|---|---|---|---|
+| `ScheduleScreen_DrawList` (0x5AA1F8) | `list` on 2; `listCursor` on 2 at order 1 while `listCursorShown` and `cursorsActive` is 1 | 0x5AA610 | Event Notes, the list |
+| `ScheduleScreen_DrawEntry` (0x5AB8C4) | `entryPage` on 5; `entryRows[6]` at 1, `entryIcons[6]` at 2, `entryCursor` at 3 while `cursorsActive` is 1 | 0x5ACEF0 | Event Notes, the entry with Return and Schedule |
+| `ScheduleScreen_DrawTopB` (0x5AB96C) | `topB` on 2; while `topOverlayShown` and not `topOverlay2Hidden`, `topOverlay2` (with `unk_59C`) and `topOverlay`; the black | 0x5AD038 | Schedule, the days' table |
+| `ScheduleScreen_DrawTouchA` (0x5AB864) | `touchA` on 5; `touchOverlay` while `topOverlayShown`, `touchOverlayShown` and `unk_59C` | 0x5ACCB4 | Schedule, Return and Events |
+| `ScheduleScreen_DrawTopA` (0x5A9EA8) | `topA` on 2; `topOverlay` while `topOverlayShown`; the black | 0x5AA25C | not seen |
+| `ScheduleScreen_DrawTouchB` (0x5AAD50) | `touchB` on 5 | 0x5ABA24 | not seen |
+
+`topA` and `topB` are one layout, as are `touchA` and `touchB`. The black is
+`func_00179AE8(func_00175BE4(), 4, {0, 0, 0, alpha}, 0)` while `dim`'s float at +0xD0 is above 0.
+The list's rows run past the top screen's bottom edge and scroll up under the title bar; the
+entry page parks a stamp below the touch screen's bottom edge. In an empty notebook the entry's
+update takes B alone: a touch on Return does nothing there with or without our patch (nbtouch);
+with the event flags at `SaveData` + 0x124C filled, Return and Schedule take touches.
+
+`LayoutDrawManager_Get` (0x169824) returns the manager the screens queue on, and
+`LayoutDrawManager_Draw` adds the layout to the list at +8 + queue * 4 and counts at +0x20, so
+there are six queues, 0 to 5: a queue past 5 lands on the counter or past it. `UiLayout_Calc`
+(0x161AE8) runs the layout's vtable entry at +0x10 with identity matrices and flags 7, working out
+its matrices from its widgets' places; the screens' updates run it, so a root placed after it is
+drawn at its old place until the next frame unless it is run again.
+
 ## Map screen
 
 `MenuMapState.cpp` (0x594000 to 0x598000): 0x5975AC opens the screen, 0x594400 reads its input.
