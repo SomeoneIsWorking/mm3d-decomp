@@ -805,6 +805,70 @@ typedef struct OcarinaScreen {
 #define OCARINA_SCREEN_DRAW_LIST_CALL 0x74
 #define OCARINA_SCREEN_DRAW_CURSOR_CALL 0xC0
 
+// The Bombers' Notebook (gUiScreens[UI_SCREEN_SCHEDULE], docs/ui.md "Bombers' Notebook").
+// ScheduleScreen_Draw queues topBackground on 2, touchBackground on 4, runs drawTop and drawTouch,
+// then queues titleBar on 2 and, while prompt is up, promptLayout on 2 over it. drawTop is one of
+// ScheduleScreen_DrawList, _DrawTopA and _DrawTopB; drawTouch one of _DrawEntry, _DrawTouchA and
+// _DrawTouchB.
+typedef struct ScheduleScreen {
+    /* 0x000 */ void* vtable;
+    /* 0x004 */ char unk_004[0xB];
+    /* 0x00F */ uint8_t topOverlayShown; // _DrawTopA and _DrawTopB queue topOverlay
+    /* 0x010 */ uint8_t touchOverlayShown; // with topOverlayShown and unk_59C, _DrawTouchA queues touchOverlay
+    /* 0x011 */ char unk_011[0x4];
+    /* 0x015 */ uint8_t topOverlay2Hidden; // _DrawTopB queues topOverlay2 and topOverlay while clear
+    /* 0x016 */ char unk_016[0x12];
+    /* 0x028 */ struct UiLayout* titleBar;
+    /* 0x02C */ struct UiLayout* topBackground;
+    /* 0x030 */ struct UiLayout* touchBackground;
+    /* 0x034 */ struct UiLayout* list; // _DrawList, queue 2
+    /* 0x038 */ struct UiLayout* topB; // _DrawTopB, queue 2
+    /* 0x03C */ struct UiLayout* topA; // _DrawTopA, queue 2
+    /* 0x040 */ struct UiLayout* entryPage; // _DrawEntry, queue 5
+    /* 0x044 */ struct UiLayout* touchA; // _DrawTouchA, queue 5
+    /* 0x048 */ struct UiLayout* touchB; // _DrawTouchB, queue 5
+    /* 0x04C */ int32_t prompt; // 0xFF without one
+    /* 0x050 */ char unk_050[0x4];
+    /* 0x054 */ struct UiLayout* promptLayout;
+    /* 0x058 */ uint8_t* promptState; // its byte at +8 set also keeps promptLayout queued
+    /* 0x05C */ char unk_05C[0x17];
+    /* 0x073 */ uint8_t listCursorShown;
+    /* 0x074 */ char unk_074[0x160];
+    /* 0x1D4 */ struct UiLayout* listCursor; // _DrawList, queue 2 order 1
+    /* 0x1D8 */ char unk_1D8[0x83];
+    /* 0x25B */ uint8_t cursorsActive; // 1 while the list's and the entry's cursors show
+    /* 0x25C */ char unk_25C[0x1C];
+    /* 0x278 */ struct UiLayout* entryRows[6]; // _DrawEntry, queue 5 order 1
+    /* 0x290 */ char unk_290[0x18];
+    /* 0x2A8 */ struct UiLayout* entryIcons[6]; // _DrawEntry, queue 5 order 2
+    /* 0x2C0 */ char unk_2C0[0x90];
+    /* 0x350 */ struct UiLayout* entryCursor; // _DrawEntry, queue 5 order 3
+    /* 0x354 */ char unk_354[0x1B4];
+    /* 0x508 */ struct UiLayout* topOverlay; // queue 2
+    /* 0x50C */ char unk_50C[0x8];
+    /* 0x514 */ struct UiLayout* topOverlay2; // queue 2, while unk_59C
+    /* 0x518 */ char unk_518[0x84];
+    /* 0x59C */ int32_t unk_59C;
+    /* 0x5A0 */ char unk_5A0[0x98];
+    /* 0x638 */ uint8_t* dim; // its float at +0xD0 is _DrawTopA's and _DrawTopB's black's alpha
+    /* 0x63C */ char unk_63C[0x74];
+    /* 0x6B0 */ struct UiLayout* touchOverlay; // queue 5
+    /* 0x6B4 */ char unk_6B4[0xEC];
+    /* 0x7A0 */ void* drawTop[2]; // a pointer to member function: the function, then this's adjustment times 2
+    /* 0x7A8 */ void* drawTouch[2];
+} ScheduleScreen; // size = 0x7B0 (at least)
+// ScheduleScreen_Draw draws only while its context's +4 points at an object whose +0x16C points at
+// one with 4 in its byte at +0x13D.
+#define SCHEDULE_DRAW_GATE_OWNER 0x4
+#define SCHEDULE_DRAW_GATE_OBJECT 0x16C
+#define SCHEDULE_DRAW_GATE_MODE 0x13D
+#define SCHEDULE_DRAW_GATE_VALUE 4
+#define SCHEDULE_PROMPT_NONE 0xFF
+#define SCHEDULE_PROMPT_CLOSING 0x8
+// _DrawTopA's and _DrawTopB's black: func_00179AE8 (func_00175BE4's object, lane, rgba, order).
+#define SCHEDULE_DIM_ALPHA 0xD0
+#define SCHEDULE_DIM_LANE 4
+
 // gOcarinaListSongs: an entry's value less this is its row of gOcarinaSongButtons.
 #define OCARINA_LIST_SONG_BASE 0x12
 #define OCARINA_LIST_SONGS 14
@@ -1139,6 +1203,8 @@ extern GearScreen gGearUiScreen; // 0x006F4130
 extern MapScreen gMapUiScreen; // 0x006F45B8
 // gUiScreens[UI_SCREEN_OCARINA].
 extern OcarinaScreen gOcarinaUiScreen; // 0x006F72F4
+// gUiScreens[UI_SCREEN_SCHEDULE].
+extern ScheduleScreen gScheduleUiScreen; // 0x006F6B3C
 // Where the GPU driver writes its next PICA command (a value, then its header) and the end of the
 // list it writes into; the game's own register writes (0x146C00, the GL state flush at 0x10BB00) go
 // there too (docs/ui.md "Clipping a layout").
