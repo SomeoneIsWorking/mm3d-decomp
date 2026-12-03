@@ -29,6 +29,14 @@ Codes seen in the US text, by what the printer does with them:
 
 0x27 and 0x28 come in pairs around a phrase (704 and 703 uses).
 
+Messages by number, as in the N64 game: 0x1700 plus an item id is the item's name, coloured, then
+a line break and its description (0x1701 the Hero's Bow, 0x1732 the Deku Mask; masks are items
+0x32 to 0x49); the gear's are 0x1784 to 0x17B2 (swords, shields, quivers, bags, wallets, the
+remains, the dungeon items). 0x4E39 to 0x4E46 are the songs' names alone, in the song list's
+order: Song of Time, Song of Healing, Epona's Song, Song of Soaring, Song of Storms, Sonata of
+Awakening, Goron Lullaby, New Wave Bossa Nova, Elegy of Emptiness, Oath to Order, Lullaby Intro,
+Inverted Song of Time, Song of Double Time, Scarecrow's Song (read from use.gmsg).
+
 Words of arguments after a code, from the table at 0x63DCCC (a byte a code, 0x00 to 0x3C): one
 for 0x11, 0x15, 0x1C, 0x22, 0x25, 0x26, 0x29, 0x2A, 0x2B, 0x2D, 0x2F, 0x31 and 0x3A, two for
 0x32, three for 0x3B, none for the rest. 0x20 reads 4 there: one word, then a singular and a
