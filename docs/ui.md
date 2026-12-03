@@ -275,7 +275,10 @@ flag whose bit 0 makes the name a prefix (`Joker.Main.Play.SubMenu.ScheCharUp.Sc
 queued with `LayoutDrawManager_Draw` after `UiLayout_Calc` draws at its root's translate like the
 screens' own: an `ItemIconButton` and an `ItemIcon` made in the notebook's draw showed their
 icons on the top screen, while an `EdgeText` and a `Button` with nothing set drew nothing
-(z3d-mods probe1).
+(z3d-mods probe1). `UiWidget_SetMessage` (0, a text pane, a message id, 0, 1, 0, 0) on a made
+`QuestPlate`'s `e_quest_title_pane` printed the message there in the game's font (probe3).
+`EdgeText`'s `text` is a group whose element is not a text: set on it, the layout at 0x195FD4
+called through the element's +0x124, which held nothing, and jumped to 0 (probe2).
 
 An `ItemIconButton` holds its `ItemIcon` at `ITEM_ICON_BUTTON_ICON`. `ItemIcon_SetFrame`
 (0x601A1C: icon, frame; 0xFF hides it) shows a frame of the item sheet through the icon's frame
