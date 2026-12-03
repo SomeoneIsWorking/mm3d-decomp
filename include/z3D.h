@@ -1123,6 +1123,13 @@ typedef struct MainScreen {
 #define UI_LAYOUT_HUD 2 // PlayHud
 #define UI_LAYOUT_COUNT 49
 
+// LayoutManager_FindId's answer for a name the project lacks.
+#define LAYOUT_ID_NONE 0xFFFF
+// LayoutManager_Create's third argument, as every caller passes it.
+#define LAYOUT_CREATE_FLAGS 0x30000
+// Joker.Main.Play.ItemIconButton: its Joker.Main.ItemIcon.
+#define ITEM_ICON_BUTTON_ICON 0x1C0
+
 // The frame's 2D draw queues (docs/hud.md "Minimap"): a drawable and its priority per entry, the
 // queue drawn in ascending priority.
 #define LAYOUT_DRAW_QUEUE_COUNT 8
@@ -1214,6 +1221,8 @@ extern int16_t gPictographOn; // 0x0068D302
 extern MotionState gMotionState; // 0x006B1DF4
 extern UiLayout* gUiCommonLayouts[UI_LAYOUT_COUNT]; // 0x006B7B8C
 extern LayoutDrawManager gLayoutDrawManager; // 0x0071B000
+// LayoutManager.cpp's: the layout project rom:/layout/Joker.mfpj and the layouts made from it.
+extern uint8_t gLayoutManager[]; // 0x007CDC9C
 // The touch screen's map in play: the room's two layers, and its markers (the player's arrow).
 extern QuadBatch* gMinimapQuads[2]; // 0x006890EC
 extern QuadBatch* gMinimapMarkerQuads; // 0x00728198

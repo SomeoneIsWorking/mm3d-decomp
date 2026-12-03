@@ -253,6 +253,38 @@ vtable's seventh entry) runs it over a string. The element's +0x1C width does no
 notebook's descriptions break where their messages break, the same at a width of 180 (pane9). A
 text is made larger or smaller by its pane's scale.
 
+## Making layouts
+
+`gLayoutManager` (0x7CDC9C, `LayoutManager.cpp`) holds the layout project `rom:/layout/Joker.mfpj`:
+its archives (`Joker.Main.Play.SubMenu.gar` and the rest), then its 152 layouts by name, from
+`Joker.Throbber` to `Joker.Main.Ending.EndingPressStart`. Besides each screen's own, the project
+has parts made to be used many times: `Joker.Main.Button`, `BtnReturn`, `MessageWindow`,
+`Character`, `ItemIcon`, `OcarinaNote`, `Pictogram`, `NumAll`, `PopupWindow`, `EdgeText`,
+`SubMenuTitle`, `Play.ItemIconButton`, `Play.SubMenu.ChrIconButton`, `EventIconButton`,
+`QuestPlate` and `TextNew`. `LayoutManager_FindId` (0x16A014: `gLayoutManager` + 4, a name)
+returns a layout's id, `LAYOUT_ID_NONE` for a name it lacks. `LayoutManager_Create` (0x16962C:
+`gLayoutManager`, the id, `LAYOUT_CREATE_FLAGS`) makes a new layout from the id and returns it, or
+0. Every caller finds the id by name first, and a screen makes as many layouts from one id as it
+needs: file select's three `FilePlate` rows, the item screen's 20 `ItemIconButton`s
+(`ItemScreen_InitLayouts`, 0x59E5C4), the pause screens' four slot buttons (0x5C0E04). The
+layout's class comes from its name: `LayoutFactory_Init` (0x145244) matches each of the
+project's layouts against 51 class entries at 0x61DD40, 0x50 bytes each, a name and at +0x4C a
+flag whose bit 0 makes the name a prefix (`Joker.Main.Play.SubMenu.ScheCharUp.ScheChr`).
+`UiWidget_SetLayout` (0x151354: widget, layout) makes a widget stand for a layout (its `layout`,
++0x20); file select hangs each row on its `null_plate` place this way. A layout made so and
+queued with `LayoutDrawManager_Draw` after `UiLayout_Calc` draws at its root's translate like the
+screens' own: an `ItemIconButton` and an `ItemIcon` made in the notebook's draw showed their
+icons on the top screen, while an `EdgeText` and a `Button` with nothing set drew nothing
+(z3d-mods probe1).
+
+An `ItemIconButton` holds its `ItemIcon` at `ITEM_ICON_BUTTON_ICON`. `ItemIcon_SetFrame`
+(0x601A1C: icon, frame; 0xFF hides it) shows a frame of the item sheet through the icon's frame
+player (+0x184), and `ItemIcon_FrameOf` (0x601E18) reads an item's frame from `sItemIconFrames`.
+`ItemIcon_SetCount` (0x601E98) sets the count's two digits, which show as two empty boxes until
+it is set (probe1), `ItemIcon_ShowCount` (0x601A94) shows or hides them, and `ItemIcon_SetCountColor` (0x6019F8) colours them 0 normal, 1 full or 2 empty.
+`ItemScreen_CountColor` (0x5A15C8) picks the colour from the item's ammo and its upgrade's
+capacity. `ItemScreen_FillSlots` (0x59ECF8) sets each of the item screen's slots this way.
+
 ## Map screen
 
 `MenuMapState.cpp` (0x594000 to 0x598000): 0x5975AC opens the screen, 0x594400 reads its input.
