@@ -8,8 +8,10 @@ vaddr,name
 00114644,GyroscopeReader_SetZeroDriftMode
 00114898,GyroscopeReader_Reset
 001161b4,Input_ReadTouch
+0011f50c,HomeSign_MakeQuad
 00121fb0,GyroscopeReader_ReadLocal
 00122678,TouchPanelReader_ReadLatest
+00124d94,Texture_InitFromCtxb
 00124ee8,Graph_FrameEnd
 00125d7c,UiTitleBar_SetTime
 00126810,LayoutDrawManager_DrawQueue
@@ -18,6 +20,7 @@ vaddr,name
 0012e494,GyroscopeReader_ReviseDirection
 00133930,GzfFont_Init
 0013be78,UiLayout_FindWidget
+001406f4,Texture_Load
 00140b38,Graph_RunBoundCmdlist
 00145244,LayoutFactory_Init
 0014eccc,Audio_SetVolumeSetting

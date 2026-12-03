@@ -1129,6 +1129,15 @@ typedef struct MainScreen {
 #define LAYOUT_CREATE_FLAGS 0x30000
 // Joker.Main.Play.ItemIconButton: its Joker.Main.ItemIcon.
 #define ITEM_ICON_BUTTON_ICON 0x1C0
+// Texture_InitFromCtxb's object: a vtable, the ctxb header and the GPU texture (docs/ui.md "Elements").
+#define TEXTURE_SIZE 0x58
+// A picture element (vtable 0x63CE98): its texture object, offset, size and (u0, v0, u1, v1).
+#define PICTURE_TEXTURE 0x10
+#define PICTURE_OFFSET 0x14
+#define PICTURE_SIZE 0x20
+#define PICTURE_UV 0x28
+// A pane's element.
+#define UI_PANE_ELEMENT 0x28
 
 // The frame's 2D draw queues (docs/hud.md "Minimap"): a drawable and its priority per entry, the
 // queue drawn in ascending priority.
