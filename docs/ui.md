@@ -178,11 +178,43 @@ entry page parks a stamp below the touch screen's bottom edge. In an empty noteb
 update takes B alone: a touch on Return does nothing there with or without our patch (nbtouch);
 with the event flags at `SaveData` + 0x124C filled, Return and Schedule take touches.
 
+`ScheduleScreen_Update` (0x5B475C, the vtable's ninth entry) runs while the gate's object (play)
+is set: it moves `latch` to `latched` (and the new bits to `latchedNew`) and clears it, runs
+`UiLayout_Calc` on `topBackground` and `touchBackground` with the owner's step (+0x170), runs the
+pairs at +0x790 and +0x798, then `ScheduleScreen_UpdateCommon` (0x5AAF8C). While play's +0x13D
+is 4 it writes the title bar's day and time with `UiTitleBar_SetDay` (0x192AD0) and
+`UiTitleBar_SetTime` (0x125D7C) from `gCommonData`'s `save.day` and `save.time` (day 0 at 6:00 while
+`day` is below 1 or `Play_ClockStopped` (0x613C44) is nonzero), runs `UiLayout_Calc` on it and
+`Play_UiUpdated` (0x161AAC, play). Last, while `topOverlay2Hidden` is set, `overlayTimer` goes down
+by the step until it is 0. The Events list's update (0x5AB08C) reads play's `buttonsPressed`
+(+0x34) ORed with its word at +0x8C; Play_Update fills `buttonsPressed` after its first
+instruction, so the notebook's update sees this frame's buttons and a hook at Play_Update's entry
+the last frame's (z3d-mods watch: the pad's frame function 0x14F698 saves play's +0x28 to +0x94
+around 0x15EB34 and puts it back).
+
+`view` (+0x0C) is 0 in Event Notes and 1 in Schedule. The pad (nbfocus, nbxy): in Event Notes A
+on an event opens Schedule at its person with the event's entry up, and B closes the notebook; Y
+switches between the views; in Schedule L and R move the cursor between the people's column and
+the days' table, Right steps through the person's events, and B goes back to Event Notes. X does
+nothing in either view.
+
+The layouts' widgets, by name (the z3d-mods harness's `widgets` step, nbw): `list` holds the
+rows' places `null_plate00` to `null_plate08` (x 212, y 13 + 38 per row, 07 and 08 parked above
+and below), the arrows `direct_up` and `direct_down` and `slide_pad_g`; a row is 342 pixels wide.
+`entryPage` holds the event's box `quest_list_detail` (at 156, 136: `pictogram`, `e_title_g`,
+`e_contents_g`, the place in `qld_window00`), `btn_return_l` (0, 202), `bb_btn_schedule_g` and the
+steps' line `line_base_g`; the rows `entryRows` sit along the line at y 35. `touchA` holds the
+person's box `sche_quest_detail` (150, 139), the times `event_time_g`, the popup
+`popup_window00_g` and the buttons under `under_tub_g` (`btn_alarm_g`, `btn_map_g`,
+`btn_return_l`, `btn_ev_list`, `btn_set_g`, `btn_release_g`); `topA` the days' table under
+`sche_base_g` (`null_chr_set00` to `07`, 40 apart) with `current_time` and the day icons.
+
 `LayoutDrawManager_Get` (0x169824) returns the manager the screens queue on, and
 `LayoutDrawManager_Draw` adds the layout to the list at +8 + queue * 4 and counts at +0x20, so
 there are six queues, 0 to 5: a queue past 5 lands on the counter or past it. `UiLayout_Calc`
-(0x161AE8) runs the layout's vtable entry at +0x10 with identity matrices and flags 7, working out
-its matrices from its widgets' places; the screens' updates run it, so a root placed after it is
+(0x161AE8: layout, and a float step in s0 that advances its animations) runs the layout's vtable
+entry at +0x10 with identity matrices and flags 7, working out its matrices from its widgets'
+places; the screens' updates run it, so a root placed after it is
 drawn at its old place until the next frame unless it is run again.
 
 ## Map screen

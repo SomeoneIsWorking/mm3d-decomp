@@ -11,6 +11,7 @@ vaddr,name
 00121fb0,GyroscopeReader_ReadLocal
 00122678,TouchPanelReader_ReadLatest
 00124ee8,Graph_FrameEnd
+00125d7c,UiTitleBar_SetTime
 00126810,LayoutDrawManager_DrawQueue
 0012e10c,GyroscopeReader_UpdateDirection
 0012e2d8,GyroscopeReader_CalculateAxis
@@ -24,6 +25,7 @@ vaddr,name
 0015caa4,CommonData_Init
 0015eb34,Play_Draw
 0015f644,Play_Update
+00161aac,Play_UiUpdated
 00161ae8,UiLayout_Calc
 00169824,LayoutDrawManager_Get
 0016ebac,func_0016EBAC
@@ -42,6 +44,7 @@ vaddr,name
 0018ad44,SaveFile_UpdateWrite
 0018da50,SaveFile_StartWrite
 0018f488,Target_Draw
+00192ad0,UiTitleBar_SetDay
 00194ca8,AnimPlayerList_Update
 00195478,PlayHud_Draw
 001963c8,Message_DispatchControlCode
@@ -104,10 +107,12 @@ vaddr,name
 005a9ea8,ScheduleScreen_DrawTopA
 005aa1f8,ScheduleScreen_DrawList
 005aad50,ScheduleScreen_DrawTouchB
+005aaf8c,ScheduleScreen_UpdateCommon
 005ab864,ScheduleScreen_DrawTouchA
 005ab8c4,ScheduleScreen_DrawEntry
 005ab96c,ScheduleScreen_DrawTopB
 005b3ff8,ScheduleScreen_Draw
+005b475c,ScheduleScreen_Update
 005b821c,FileSelectScreen_UpdateStart
 005ba0dc,FileSelectScreen_Draw
 005ba3bc,FileSelectScreen_Init
@@ -118,3 +123,4 @@ vaddr,name
 00607584,MessagePrinter_InstantOff
 00607604,MessagePrinter_InstantOn
 006076dc,MessagePrinter_Delay
+00613c44,Play_ClockStopped
