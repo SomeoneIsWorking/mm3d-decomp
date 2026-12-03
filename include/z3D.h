@@ -39,7 +39,10 @@
 // The item buttons the pad has, and with them the ocarina's five notes from low to high: L, R, Y,
 // X, A (docs/ocarina.md).
 #define PAD_A 0x1
+// The 3DS HID pad's B, Start (the notebook's back and close, docs/ui.md).
+#define PAD_B 0x2
 #define PAD_SELECT 0x4
+#define PAD_START 0x8
 #define PAD_R 0x100
 #define PAD_L 0x200
 #define PAD_X 0x400
@@ -500,7 +503,9 @@ typedef struct PlayState {
     /* 0x0000 */ char unk_0000[0x30];
     /* 0x0030 */ uint32_t buttonsHeld; // pad bits; bit 12 passes through from the pad
     /* 0x0034 */ uint32_t buttonsPressed; // pressed this frame; bit 3 is Start
-    /* 0x0038 */ char unk_0038[0x100];
+    /* 0x0038 */ char unk_0038[0x54];
+    /* 0x008C */ uint32_t buttonsPressed2; // the notebook's list reads it ORed with buttonsPressed (docs/ui.md)
+    /* 0x0090 */ char unk_0090[0xA8];
     /* 0x0138 */ uint32_t frames; // the game state's ticks (counted by 0x10676C), from 0 again in a new scene
     /* 0x013C */ char unk_013C[0xC];
     /* 0x0148 */ int16_t sceneNum;
@@ -812,12 +817,18 @@ typedef struct OcarinaScreen {
 // _DrawTouchB.
 typedef struct ScheduleScreen {
     /* 0x000 */ void* vtable;
-    /* 0x004 */ char unk_004[0xB];
+    /* 0x004 */ char unk_004[0x8];
+    /* 0x00C */ uint8_t view; // SCHEDULE_VIEW_*
+    /* 0x00D */ char unk_00D[0x2];
     /* 0x00F */ uint8_t topOverlayShown; // _DrawTopA and _DrawTopB queue topOverlay
     /* 0x010 */ uint8_t touchOverlayShown; // with topOverlayShown and unk_59C, _DrawTouchA queues touchOverlay
     /* 0x011 */ char unk_011[0x4];
-    /* 0x015 */ uint8_t topOverlay2Hidden; // _DrawTopB queues topOverlay2 and topOverlay while clear
-    /* 0x016 */ char unk_016[0x12];
+    /* 0x015 */ uint8_t topOverlay2Hidden; // _DrawTopB queues topOverlay2 and topOverlay while clear; the update counts overlayTimer down
+    /* 0x016 */ char unk_016[0x2];
+    /* 0x018 */ float overlayTimer; // down by the update's step to 0 while topOverlay2Hidden
+    /* 0x01C */ uint32_t latch; // the update moves it to latched and clears it
+    /* 0x020 */ uint32_t latched;
+    /* 0x024 */ uint32_t latchedNew; // latched's bits not set the frame before
     /* 0x028 */ struct UiLayout* titleBar;
     /* 0x02C */ struct UiLayout* topBackground;
     /* 0x030 */ struct UiLayout* touchBackground;
@@ -853,7 +864,9 @@ typedef struct ScheduleScreen {
     /* 0x638 */ uint8_t* dim; // its float at +0xD0 is _DrawTopA's and _DrawTopB's black's alpha
     /* 0x63C */ char unk_63C[0x74];
     /* 0x6B0 */ struct UiLayout* touchOverlay; // queue 5
-    /* 0x6B4 */ char unk_6B4[0xEC];
+    /* 0x6B4 */ char unk_6B4[0xDC];
+    /* 0x790 */ void* updateTop[2]; // pointers to member functions, as drawTop: the update runs them
+    /* 0x798 */ void* updateTouch[2];
     /* 0x7A0 */ void* drawTop[2]; // a pointer to member function: the function, then this's adjustment times 2
     /* 0x7A8 */ void* drawTouch[2];
 } ScheduleScreen; // size = 0x7B0 (at least)
@@ -863,6 +876,14 @@ typedef struct ScheduleScreen {
 #define SCHEDULE_DRAW_GATE_OBJECT 0x16C
 #define SCHEDULE_DRAW_GATE_MODE 0x13D
 #define SCHEDULE_DRAW_GATE_VALUE 4
+// The gate's owner's float: the update's step, which it passes to UiLayout_Calc.
+#define SCHEDULE_UPDATE_STEP 0x170
+// SaveData.time the title bar shows while the clock is stopped: 6:00.
+#define SCHEDULE_CLOCK_STOPPED_TIME 0x4000
+#define SCHEDULE_SCREEN_VTABLE 0x0063A3BC
+#define SCHEDULE_SCREEN_UPDATE_SLOT 8 // ScheduleScreen_Update
+#define SCHEDULE_VIEW_EVENTS 0 // Event Notes: the list and the entry
+#define SCHEDULE_VIEW_SCHEDULE 1 // Schedule: the days' table and the person's entry
 #define SCHEDULE_PROMPT_NONE 0xFF
 #define SCHEDULE_PROMPT_CLOSING 0x8
 // _DrawTopA's and _DrawTopB's black: func_00179AE8 (func_00175BE4's object, lane, rgba, order).
