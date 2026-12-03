@@ -227,8 +227,13 @@ origin at +0x10 (x, y, z), its box at +0x1C (width, height: the notebook entry's
 +0x14 and size at +0x20, then its texture coordinates; a window such as `qld_window00` is its
 picture quads side by side (a 20-wide end, the 272-wide middle, the other end, 132 high). A text
 is laid out when it is set: a new width or +0x64 written while it is up changes nothing on screen
-(z3d-mods pane5), and switching the entry writes nothing in the element's first 0x200 bytes
-(pane6).
+(z3d-mods pane5). `UiWidget_SetMessage` (0x1692B8: _, the widget, a message id, then four
+more) sets a text: -1 hides it; otherwise it reads the message and lays it out into the element
+through 0x195FD4, whose glyphs `TextElement_AddGlyph` (0x5FDB70) writes as quads at +0x2FC (count
++0x300, room +0x304) from the pen at +0x1B8 and +0x1BC; `TextElement_Print` (0x5FE358, the text
+vtable's seventh entry) runs it over a string. The element's +0x1C width does not wrap: the
+notebook's descriptions break where their messages break, the same at a width of 180 (pane9). A
+text is made larger or smaller by its pane's scale.
 
 ## Map screen
 

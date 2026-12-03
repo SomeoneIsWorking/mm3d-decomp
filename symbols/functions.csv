@@ -27,6 +27,7 @@ vaddr,name
 0015f644,Play_Update
 00161aac,Play_UiUpdated
 00161ae8,UiLayout_Calc
+001692b8,UiWidget_SetMessage
 00169824,LayoutDrawManager_Get
 0016ebac,func_0016EBAC
 001707cc,func_001707CC
@@ -120,6 +121,8 @@ vaddr,name
 005c215c,ItemScreen_DrawBase
 005ec198,AnimPlayer_Step
 005f9d04,PlayActionIcon_Update
+005fdb70,TextElement_AddGlyph
+005fe358,TextElement_Print
 00607584,MessagePrinter_InstantOff
 00607604,MessagePrinter_InstantOn
 006076dc,MessagePrinter_Delay
