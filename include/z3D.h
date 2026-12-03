@@ -1047,7 +1047,9 @@ typedef struct UiWidget {
     /* 0x018 */ uint32_t childCount;
     /* 0x01C */ char unk_01C[0x4];
     /* 0x020 */ struct UiLayout* layout; // the layout a widget stands for, or NULL
-    /* 0x024 */ char unk_024[0x18];
+    /* 0x024 */ char unk_024[0x4];
+    /* 0x028 */ void* element; // what the pane draws: a text or a picture (docs/ui.md "Elements")
+    /* 0x02C */ float bounds[4]; // left, top, right, bottom on the screen, as last drawn
     /* 0x03C */ Vec3f translate; // from the parent's origin, y down; a root's from the screen's top left
     /* 0x048 */ Vec3f scale;
     /* 0x054 */ char unk_054[0x2C];
