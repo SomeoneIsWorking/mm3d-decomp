@@ -217,6 +217,19 @@ entry at +0x10 with identity matrices and flags 7, working out its matrices from
 places; the screens' updates run it, so a root placed after it is
 drawn at its old place until the next frame unless it is run again.
 
+## Elements
+
+A pane's `element` (+0x28) is what it draws, and `bounds` (+0x2C) its screen rect as last drawn
+(left, top, right, bottom). A text element (vtable 0x63C844) holds its offset from the pane's
+origin at +0x10 (x, y, z), its box at +0x1C (width, height: the notebook entry's title 302 by
+24, its description 288 by 72), a pointer at +0x24 (0x72F7F0 in both) and at +0x28, and 0.9 at
++0x64, then its colours. A picture element (vtable 0x63CE98, 0x7C bytes each) holds its offset at
++0x14 and size at +0x20, then its texture coordinates; a window such as `qld_window00` is its
+picture quads side by side (a 20-wide end, the 272-wide middle, the other end, 132 high). A text
+is laid out when it is set: a new width or +0x64 written while it is up changes nothing on screen
+(z3d-mods pane5), and switching the entry writes nothing in the element's first 0x200 bytes
+(pane6).
+
 ## Map screen
 
 `MenuMapState.cpp` (0x594000 to 0x598000): 0x5975AC opens the screen, 0x594400 reads its input.
