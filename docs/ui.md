@@ -242,7 +242,12 @@ A pane's `element` (+0x28) is what it draws, and `bounds` (+0x2C) its screen rec
 origin at +0x10 (x, y, z), its box at +0x1C (width, height: the notebook entry's title 302 by
 24, its description 288 by 72), a pointer at +0x24 (0x72F7F0 in both) and at +0x28, and 0.9 at
 +0x64, then its colours. A picture element (vtable 0x63CE98, 0x7C bytes each) holds its offset at
-+0x14 and size at +0x20, then its texture coordinates; a window such as `qld_window00` is its
++0x14 and size at +0x20, its texture at +0x10 (the `ctxb` file as loaded, a 0x63BABC object
+holding the file from +4), then its texture coordinates at +0x28 (right u, left u, top v, bottom v):
+`QuestCategoryPlate`'s fill `category_plate_pane01` samples `plate.ctxb` (Joker.Main.gar, 256 by
+256) at u 0 to 0.0625, v 0 to 0.3125, its frame `light_frame_pane01` the same file at u 0.6875 to
+0.8281, v 0 to 0.2812. Coordinates written there take effect on the next draw, but the plate's
+material tints what it samples: the navy cell draws grey and see-through (z3d-mods pic1 to pic6); a window such as `qld_window00` is its
 picture quads side by side (a 20-wide end, the 272-wide middle, the other end, 132 high). A text
 is laid out when it is set: a new width or +0x64 written while it is up changes nothing on screen
 (z3d-mods pane5). `UiWidget_SetMessage` (0x1692B8: _, the widget, a message id, then four
