@@ -174,7 +174,10 @@ hours to seconds and two moon icons.
 
 Hiding a widget: write `flags` (+0x84) = 0x0FFFFF0E and `activeFlags` (+0x88) = 0x0FFDFF00. For a
 layout's root that is the layout + 0x8C and + 0x90. Clearing bit 0 alone does nothing, and writing
-the shown values back (0x0000000F, 0x0FFFFF00) does not bring it back. The write holds through a
+the shown values back (0x0000000F, 0x0FFFFF00) does not bring it back. `UiWidget_SetVisible` (0x1E13BC: the widget's
+place block at +0x3C, 0 or 1) does both ways: it sets or clears bit 0 of `flags` with
+`UI_WIDGET_VISIBLE_CHANGED`, and sets that bit in `activeFlags` while shown; it does nothing when
+bit 0 already matches. The write holds through a
 cutscene and the HUD's own fades.
 
 `hudVisibility` (docs/ui.md) fades the clock and A and dims the touch buttons together; hearts and

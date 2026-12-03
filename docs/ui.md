@@ -277,6 +277,12 @@ screens' own: an `ItemIconButton` and an `ItemIcon` made in the notebook's draw 
 icons on the top screen, while an `EdgeText` and a `Button` with nothing set drew nothing
 (z3d-mods probe1). `UiWidget_SetMessage` (0, a text pane, a message id, 0, 1, 0, 0) on a made
 `QuestPlate`'s `e_quest_title_pane` printed the message there in the game's font (probe3).
+A made `QuestCategoryPlate` starts with its text group
+`e_category_text_g` hidden; shown with `UiWidget_SetVisible` (docs/hud.md) and its
+`e_category_text_pane` set, it draws the message centred on the root over `category_plate_g`,
+whose `plate_g` is the fill and `light_frame_pane00` to `02` the gold frame (z3d-mods menu2 to
+menu5). A title bar's title shows through `title_text_pane`: `title_text` reads hidden (flags 0xE)
+while it draws, and hiding the pane hides the title (menu5).
 `EdgeText`'s `text` is a group whose element is not a text: set on it, the layout at 0x195FD4
 called through the element's +0x124, which held nothing, and jumped to 0 (probe2).
 
