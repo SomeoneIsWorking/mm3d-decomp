@@ -246,8 +246,16 @@ origin at +0x10 (x, y, z), its box at +0x1C (width, height: the notebook entry's
 holding the file from +4), then its texture coordinates at +0x28 (right u, left u, top v, bottom v):
 `QuestCategoryPlate`'s fill `category_plate_pane01` samples `plate.ctxb` (Joker.Main.gar, 256 by
 256) at u 0 to 0.0625, v 0 to 0.3125, its frame `light_frame_pane01` the same file at u 0.6875 to
-0.8281, v 0 to 0.2812. Coordinates written there take effect on the next draw, but the plate's
-material tints what it samples: the navy cell draws grey and see-through (z3d-mods pic1 to pic6); a window such as `qld_window00` is its
+0.8281, v 0 to 0.2812. The element is built by 0x603554 from its 0x68-byte descriptor, copied to
++0x14: offset, size, then the coordinates as (u0, v0, u1, v1), (0, 0, 1, 1) by default
+(0x603374), read when it draws. A texture object (0x58 bytes, vtable 0x63BABC) is made from a
+`ctxb` file's bytes anywhere in memory by 0x124D94 (object, bytes, 0, 0), which copies the
+0x48-byte header and makes the GPU texture through 0x1406F4; the HOME sign's
+`rom:/os_home_nix_sign.ctxb` is made so (0x11F50C). Pointed at a texture made so from a 256 by
+256 RGBA4 `ctxb` in the patch, with (0, 0, 1, 1), both an `ItemIcon`'s `item_icon_pane` and a
+`QuestCategoryPlate`'s fill drew the whole image in its own colours, written after `UiLayout_Calc`
+(z3d-mods art10). The plate's own fill draws `plate.ctxb`'s navy as grey and see-through, its
+colour animation's doing, not the texture's (pic6, art9); a window such as `qld_window00` is its
 picture quads side by side (a 20-wide end, the 272-wide middle, the other end, 132 high). A text
 is laid out when it is set: a new width or +0x64 written while it is up changes nothing on screen
 (z3d-mods pane5). `UiWidget_SetMessage` (0x1692B8: _, the widget, a message id, then four
