@@ -19,8 +19,10 @@ vaddr,name
 00133930,GzfFont_Init
 0013be78,UiLayout_FindWidget
 00140b38,Graph_RunBoundCmdlist
+00145244,LayoutFactory_Init
 0014eccc,Audio_SetVolumeSetting
 0014f698,Play_Main
+00151354,UiWidget_SetLayout
 0015bc00,nngxRunCmdlist
 0015caa4,CommonData_Init
 0015eb34,Play_Draw
@@ -28,7 +30,9 @@ vaddr,name
 00161aac,Play_UiUpdated
 00161ae8,UiLayout_Calc
 001692b8,UiWidget_SetMessage
+0016962c,LayoutManager_Create
 00169824,LayoutDrawManager_Get
+0016a014,LayoutManager_FindId
 0016ebac,func_0016EBAC
 001707cc,func_001707CC
 00171da0,Scene_UpdateRoomAnims
@@ -95,7 +99,10 @@ vaddr,name
 0059a874,MainScreen_UpdateButtons
 0059b27c,MainScreen_Draw
 0059e3e4,ItemScreen_Draw
+0059e5c4,ItemScreen_InitLayouts
+0059ecf8,ItemScreen_FillSlots
 0059f5e0,MaskScreen_Draw
+005a15c8,ItemScreen_CountColor
 005a19d8,ItemScreen_DrawCursor
 005a31bc,OptionsScreen_Draw
 005a34d0,OptionsScreen_Commit
@@ -126,6 +133,11 @@ vaddr,name
 005f9d04,PlayActionIcon_Update
 005fdb70,TextElement_AddGlyph
 005fe358,TextElement_Print
+006019f8,ItemIcon_SetCountColor
+00601a1c,ItemIcon_SetFrame
+00601a94,ItemIcon_ShowCount
+00601e18,ItemIcon_FrameOf
+00601e98,ItemIcon_SetCount
 00607584,MessagePrinter_InstantOff
 00607604,MessagePrinter_InstantOn
 006076dc,MessagePrinter_Delay
