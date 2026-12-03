@@ -305,7 +305,11 @@ player (+0x184), and `ItemIcon_FrameOf` (0x601E18) reads an item's frame from `s
 `ItemIcon_SetCount` (0x601E98) sets the count's two digits, which show as two empty boxes until
 it is set (probe1), `ItemIcon_ShowCount` (0x601A94) shows or hides them, and `ItemIcon_SetCountColor` (0x6019F8) colours them 0 normal, 1 full or 2 empty.
 `ItemScreen_CountColor` (0x5A15C8) picks the colour from the item's ammo and its upgrade's
-capacity. `ItemScreen_FillSlots` (0x59ECF8) sets each of the item screen's slots this way.
+capacity. `ItemScreen_FillSlots` (0x59ECF8) sets each of the item screen's slots this way: a
+cell's inventory slot from `itemGrid`, its item from `Inventory_GetSlotItem`; an empty slot shows
+frame 0xB4 without a count; else the item's frame, `Inventory_GetAmmo` (0x224EF8) as its count,
+shown while `Inventory_SlotAmmoIndex` (0x1DB048, the slot's ammo entry) is not 0xFF, and the
+button dimmed while `ItemScreen_SlotUsable` (0x5A1738: the slot against the player's form) is 0.
 
 ## Map screen
 

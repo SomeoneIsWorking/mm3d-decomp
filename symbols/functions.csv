@@ -66,6 +66,7 @@ vaddr,name
 001d85b8,MessagePrinter_Update
 001d87d0,MessagePrinter_Reset
 001d885c,MessagePrinter_Start
+001db048,Inventory_SlotAmmoIndex
 001e13bc,UiWidget_SetVisible
 001ef228,Message_CloseTextbox
 001f59c8,Motion_Get
@@ -106,6 +107,7 @@ vaddr,name
 0059ecf8,ItemScreen_FillSlots
 0059f5e0,MaskScreen_Draw
 005a15c8,ItemScreen_CountColor
+005a1738,ItemScreen_SlotUsable
 005a19d8,ItemScreen_DrawCursor
 005a31bc,OptionsScreen_Draw
 005a34d0,OptionsScreen_Commit
