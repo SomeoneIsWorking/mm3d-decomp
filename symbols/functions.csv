@@ -112,6 +112,9 @@ vaddr,name
 005ab864,ScheduleScreen_DrawTouchA
 005ab8c4,ScheduleScreen_DrawEntry
 005ab96c,ScheduleScreen_DrawTopB
+005b109c,ScheduleScreen_ListMove
+005b36f0,ScheduleScreen_ListShow
+005b3894,ScheduleScreen_ListJump
 005b3ff8,ScheduleScreen_Draw
 005b475c,ScheduleScreen_Update
 005b821c,FileSelectScreen_UpdateStart

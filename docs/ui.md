@@ -164,7 +164,7 @@ byte at +8 is set, `promptLayout` on 2 at order 1. The update (0x5B475C) runs th
 
 | Draw | Queues | Installed by | Seen |
 |---|---|---|---|
-| `ScheduleScreen_DrawList` (0x5AA1F8) | `list` on 2; `listCursor` on 2 at order 1 while `listCursorShown` and `cursorsActive` is 1 | 0x5AA610 | Event Notes, the list |
+| `ScheduleScreen_DrawList` (0x5AA1F8) | `list` on 2; `listCursor` on 2 at order 1 while `listCount` is set and `cursorsActive` is 1 | 0x5AA610 | Event Notes, the list |
 | `ScheduleScreen_DrawEntry` (0x5AB8C4) | `entryPage` on 5; `entryRows[6]` at 1, `entryIcons[6]` at 2, `entryCursor` at 3 while `cursorsActive` is 1 | 0x5ACEF0 | Event Notes, the entry with Return and Schedule |
 | `ScheduleScreen_DrawTopB` (0x5AB96C) | `topB` on 2; while `topOverlayShown` and not `topOverlay2Hidden`, `topOverlay2` (with `unk_59C`) and `topOverlay`; the black | 0x5AD038 | Schedule, the days' table |
 | `ScheduleScreen_DrawTouchA` (0x5AB864) | `touchA` on 5; `touchOverlay` while `topOverlayShown`, `touchOverlayShown` and `unk_59C` | 0x5ACCB4 | Schedule, Return and Events |
@@ -191,6 +191,24 @@ by the step until it is 0. The Events list's update (0x5AB08C) reads play's `but
 instruction, so the notebook's update sees this frame's buttons and a hook at Play_Update's entry
 the last frame's (z3d-mods watch: the pad's frame function 0x14F698 saves play's +0x28 to +0x94
 around 0x15EB34 and puts it back).
+
+The Events list holds `listCount` items at `listItems` (+0x68), headings among them (0x2040 is
+"Ongoing Events"), an event with `SCHEDULE_ITEM_EVENT` and its id in the low byte. `listIndex`
+(+0x255) is the item under the cursor, from 1, and `listTop` (+0x254) the item in the first row
+place, -2 with the list at its top: item i's row is at y -25 + 38 * (i - `listTop`) (jr12: top -2
+and index 1 at the top, the cursor's row at 89; five Downs later top 1 and index 6). The list's
+update (0x5AB08C) turns the pad into `listMove` (+0x257) and `ScheduleScreen_ListMove` (0x5B109C)
+steps `listIndex`, scrolling `listTop` past the fifth row, or for a page move runs
+`ScheduleScreen_ListJump` (0x5B3894: `listIndex` set within 1 to `listCount` - 1, `listTop` four
+above it, nonzero if it moved) and `ScheduleScreen_ListShow` (0x5B36F0, screen, context, parts,
+animation name or NULL) with every part (0xFF): the scroll bar (1), the rows (2), the entry (0x10)
+and the move's sound (0x20).
+
+The game animates some widgets' translate, so a move written there is undone by the next
+`UiLayout_Calc`: a list row's `e_quest_title_g` (it slides with the cursor) and `char_seal`, and
+the pages' button groups (`btn_return_l`, `bb_btn_schedule_g`); their panes (`e_quest_title_pane`,
+`char_seal_pane`) and the groups' parents (`under_tub_g`) keep a move (z3d-mods jr8, jr9, jr4).
+The game hit-tests the touch pages only; the list on the top screen takes no touch.
 
 `view` (+0x0C) is 0 in Event Notes and 1 in Schedule. The pad (nbfocus, nbxy): in Event Notes A
 on an event opens Schedule at its person with the event's entry up, and B closes the notebook; Y
