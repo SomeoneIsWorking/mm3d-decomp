@@ -842,11 +842,18 @@ typedef struct ScheduleScreen {
     /* 0x050 */ char unk_050[0x4];
     /* 0x054 */ struct UiLayout* promptLayout;
     /* 0x058 */ uint8_t* promptState; // its byte at +8 set also keeps promptLayout queued
-    /* 0x05C */ char unk_05C[0x17];
-    /* 0x073 */ uint8_t listCursorShown;
+    /* 0x05C */ char unk_05C[0xC];
+    /* 0x068 */ uint16_t* listItems; // the list's items, headings included: SCHEDULE_ITEM_*
+    /* 0x06C */ char unk_06C[0x7];
+    /* 0x073 */ uint8_t listCount; // listItems' count; none hides the list's cursor
     /* 0x074 */ char unk_074[0x160];
     /* 0x1D4 */ struct UiLayout* listCursor; // _DrawList, queue 2 order 1
-    /* 0x1D8 */ char unk_1D8[0x83];
+    /* 0x1D8 */ char unk_1D8[0x7C];
+    /* 0x254 */ int8_t listTop; // the item in the list's first row place, from -2
+    /* 0x255 */ int8_t listIndex; // the item under the cursor, from 1
+    /* 0x256 */ char unk_256[0x1];
+    /* 0x257 */ uint8_t listMove; // the pad's move this frame: 1 up, 2 down, 3 a page up, 4 a page down
+    /* 0x258 */ char unk_258[0x3];
     /* 0x25B */ uint8_t cursorsActive; // 1 while the list's and the entry's cursors show
     /* 0x25C */ char unk_25C[0x1C];
     /* 0x278 */ struct UiLayout* entryRows[6]; // _DrawEntry, queue 5 order 1
@@ -884,6 +891,13 @@ typedef struct ScheduleScreen {
 #define SCHEDULE_SCREEN_UPDATE_SLOT 8 // ScheduleScreen_Update
 #define SCHEDULE_VIEW_EVENTS 0 // Event Notes: the list and the entry
 #define SCHEDULE_VIEW_SCHEDULE 1 // Schedule: the days' table and the person's entry
+// ScheduleScreen.listItems: an event, with its id in the low byte, or a heading.
+#define SCHEDULE_ITEM_EVENT 0x1000
+// Item i's row place in list is at y SCHEDULE_LIST_ROW_TOP + (i - listTop) * SCHEDULE_LIST_ROW_PITCH.
+#define SCHEDULE_LIST_ROW_TOP -25
+#define SCHEDULE_LIST_ROW_PITCH 38
+// ScheduleScreen_ListShow's parts: everything, as a page move asks.
+#define SCHEDULE_LIST_SHOW_ALL 0xFF
 #define SCHEDULE_PROMPT_NONE 0xFF
 #define SCHEDULE_PROMPT_CLOSING 0x8
 // _DrawTopA's and _DrawTopB's black: func_00179AE8 (func_00175BE4's object, lane, rgba, order).
