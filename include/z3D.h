@@ -47,6 +47,12 @@
 #define PAD_L 0x200
 #define PAD_X 0x400
 #define PAD_Y 0x800
+// The item screens' cursor moves on the D-pad's or the Circle Pad's direction, each in
+// buttonsPressed or buttonsPressed2 (ItemScreen's browsing update 0x5C1328).
+#define PAD_MENU_UP 0x40000040
+#define PAD_MENU_DOWN 0x80000080
+#define PAD_MENU_LEFT 0x20000020
+#define PAD_MENU_RIGHT 0x10000010
 // gTouchButtonsHeld and gTouchButtonsPressed: the main touch screen's item buttons.
 #define TOUCH_BUTTON_I 0x1
 #define TOUCH_BUTTON_II 0x2
@@ -912,6 +918,8 @@ typedef struct ScheduleScreen {
 #define OCARINA_LIST_SONG_BASE 0x12
 #define OCARINA_LIST_SONGS 14
 #define OCARINA_SONG_BUTTONS_SIZE 9
+// The songs' names alone, in docs/message.md's order (not the list's: the Lullaby's intro is tenth).
+#define MESSAGE_SONG_NAMES 0x4E39
 // A message's text is compiled into elements; the printer shows them over time (docs/message.md).
 // An element calls the method of its control code on the printer.
 typedef struct MessagePrinterVtbl {
