@@ -26,6 +26,7 @@ vaddr,name
 00145244,LayoutFactory_Init
 0014eccc,Audio_SetVolumeSetting
 0014f698,Play_Main
+0014fcd4,ScheduleData_Link
 00151354,UiWidget_SetLayout
 0015bc00,nngxRunCmdlist
 0015caa4,CommonData_Init
@@ -52,6 +53,7 @@ vaddr,name
 001846b4,Cutscene_ProcessCommands
 0018ad44,SaveFile_UpdateWrite
 0018da50,SaveFile_StartWrite
+0018efd0,ScheduleData_Get
 0018f488,Target_Draw
 00192ad0,UiTitleBar_SetDay
 00194ca8,AnimPlayerList_Update
@@ -61,6 +63,8 @@ vaddr,name
 001b4ee8,Save_Checksum
 001b8bdc,MessageSet_Parse
 001bf070,OLib_Vec3fDiffToVecGeo
+001c0dc4,ScheduleData_ResetCycle
+001c0ed0,ScheduleData_StepDone
 001c5018,Message_GetState
 001c51d0,MessageMgr_Get
 001d11cc,MessageWindow_SetText
@@ -127,11 +131,16 @@ vaddr,name
 005ab864,ScheduleScreen_DrawTouchA
 005ab8c4,ScheduleScreen_DrawEntry
 005ab96c,ScheduleScreen_DrawTopB
+005ac2a8,ScheduleScreen_FillEntry
+005af714,ScheduleScreen_FillPerson
 005b109c,ScheduleScreen_ListMove
+005b2e9c,ScheduleScreen_BuildList
+005b35e0,ScheduleScreen_CompleteEvent
 005b36f0,ScheduleScreen_ListShow
 005b3894,ScheduleScreen_ListJump
 005b3ff8,ScheduleScreen_Draw
 005b475c,ScheduleScreen_Update
+005b4e24,ScheduleData_Load
 005b821c,FileSelectScreen_UpdateStart
 005ba0dc,FileSelectScreen_Draw
 005ba3bc,FileSelectScreen_Init
