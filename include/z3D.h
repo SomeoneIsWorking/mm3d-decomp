@@ -708,10 +708,14 @@ typedef struct OptionsScreen {
 
 typedef struct UiScreenContext {
     /* 0x00 */ void* vtable;
-    /* 0x04 */ char unk_04[0x4];
+    /* 0x04 */ void* owner; // the game's system: the running game state at UI_OWNER_GAME_STATE
     /* 0x08 */ void* activeScreen; // the gUiScreens entry that is up
     /* 0x0C */ void* nextScreen; // the gUiScreens entry to change to, null once changed
 } UiScreenContext; // size = 0x10 (at least)
+// The owner's running game state: the play state in play, whose input the screens read.
+#define UI_OWNER_GAME_STATE 0x16C
+// Game_Loop's load of activeScreen before the screen's update (docs/ui.md "[quote removed]").
+#define GAME_LOOP_SCREEN_UPDATE 0x9C8
 
 // The Items and Masks screens (gUiScreens[UI_SCREEN_ITEMS] and [UI_SCREEN_MASKS], docs/items.md).
 // ItemScreen_DrawBase queues the parts both share, ItemScreen_Draw and MaskScreen_Draw the page and

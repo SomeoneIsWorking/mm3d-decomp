@@ -1,4 +1,5 @@
 vaddr,name
+00104470,Game_Loop
 00105670,Motion_Init
 0010677c,Graph_DrawFrame
 0010852c,GyroscopeReader_EnableZeroPlay

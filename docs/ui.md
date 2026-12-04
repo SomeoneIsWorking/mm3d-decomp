@@ -25,6 +25,18 @@ state. Project Restoration (GPL,
 evidence only) names the table's order Black, Main, Schedule, Gear, Items, Map, Masks, Ocarina, and
 the word after `activeScreen` the screen being changed to.
 
+## The screen step
+
+`Game_Loop` (0x104470, the game thread's loop) fills the pad (0x107254, at 0x104D74), then, while
+its system's byte at +0x13C is 2, steps `gUiScreenContext` (from 0x104DCC): with `nextScreen` set
+and the context's bytes at +0x10 and +0x11 both set, it runs the active screen's leave (vtable
++0x30), makes `nextScreen` active, runs its enter (+0x1C) and clears `nextScreen`; then it runs the
+active screen's update (+0x20, the load of `activeScreen` at +0x9C8). The game state's main runs
+after it, so a screen reads this frame's buttons before `Play_Update` does, and a screen change a
+screen asks for is made at the next frame's step. A watch on `nextScreen` and play's
+`buttonsPressed` showed, in one frame, the pad's fill, R's swap from `ItemScreen` (0x5C1328) and
+`Play_Main`'s copy back (z3d-mods run tabs2). The context's `owner` (+4) holds the running game state at +0x16C.
+
 ## Title and file select
 
 Each screen's draw (its vtable's tenth entry) queues its layouts with `LayoutDrawManager_Draw`
@@ -187,10 +199,9 @@ is 4 it writes the title bar's day and time with `UiTitleBar_SetDay` (0x192AD0) 
 `day` is below 1 or `Play_ClockStopped` (0x613C44) is nonzero), runs `UiLayout_Calc` on it and
 `Play_UiUpdated` (0x161AAC, play). Last, while `topOverlay2Hidden` is set, `overlayTimer` goes down
 by the step until it is 0. The Events list's update (0x5AB08C) reads play's `buttonsPressed`
-(+0x34) ORed with its word at +0x8C; Play_Update fills `buttonsPressed` after its first
-instruction, so the notebook's update sees this frame's buttons and a hook at Play_Update's entry
-the last frame's (z3d-mods watch: the pad's frame function 0x14F698 saves play's +0x28 to +0x94
-around 0x15EB34 and puts it back).
+(+0x34) ORed with its word at +0x8C. The pad is filled before the screen step, so the screens and
+a hook at `Play_Update`'s entry see the same frame's buttons, the screens first ("[quote removed]");
+`Play_Main` keeps play's 0x6C bytes from +0x28 aside around `Play_Draw` and puts them back.
 
 The Events list holds `listCount` items at `listItems` (+0x68), headings among them (0x2040 is
 "Ongoing Events"), an event with `SCHEDULE_ITEM_EVENT` and its id in the low byte. `listIndex`
