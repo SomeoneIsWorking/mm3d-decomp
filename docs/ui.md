@@ -253,16 +253,16 @@ drawn at its old place until the next frame unless it is run again.
 ## The notebook's data
 
 What the notebook shows is `rom:/layout/schedule/schedule.scd`, read by `ScheduleData_Load`
-(0x5B4E24, from the screen's init 0x5A9D94) into `gScheduleData` (0x72F060, returned by
-0x18EFD0), and the save's state of each event, step and person. The file: "scd", version 1,
+(0x5B4CB4, from the screen's init 0x5A9C24) into `gScheduleData` (0x72F060, returned by
+0x18F12C), and the save's state of each event, step and person. The file: "scd", version 1,
 then the counts of events (64), steps (122) and people (28), then the three tables
 (`ScheduleEvent`, `ScheduleStep`, `SchedulePerson` in include/z3D.h). `ScheduleData_Link`
-(0x14FCD4) then notes for each step the events (index + 1) and the people (whose entry for it
+(0x14FE1C) then notes for each step the events (index + 1) and the people (whose entry for it
 has part 1) it belongs to.
 
 - An event: its steps, its title message (0x4F4D "A Stay at Stock Pot Inn" is event 0), and a
   flag: with bit 0 it is done with its last step, without with every step
-  (`ScheduleScreen_CompleteEvent`, 0x5B35E0, which then sets the event's done-shown bit 0x400).
+  (`ScheduleScreen_CompleteEvent`, 0x5B3470, which then sets the event's done-shown bit 0x400).
 - A step: its person's code (0x6C Anju, one per person, the face's frame less 0x6C), its title,
   place, description, the description while only heard of, the title and description when it
   failed, two reward items (0xFF none; 0x27 the Room Key), and its times by day: hour << 8 |
@@ -272,16 +272,16 @@ has part 1) it belongs to.
 - A person: the code, name and description messages, and eight entries (step, part; 0xFF ends):
   a step in two parts is two bars, the pendant's on days 1 and 2.
 
-The state lives in `SaveData` (include/z3D.h), set through `ScheduleData_Event` (0x1C0FB0:
+The state lives in `SaveData` (include/z3D.h), set through `ScheduleData_Event` (0x1C11B8:
 data, kind, operation, step), which for kind 0 runs operation 0 `ScheduleData_StepKnown`
-(0x1CA5C0), 1 `ScheduleData_StepHeard` (0x1C0EA0) and 3 `ScheduleData_StepDone` (0x1CA7BC);
-`ScheduleData_StepFailed` (0x1C0CC8) and the cycle's reset (0x1C0BBC) are called directly.
+(0x1CA7C8), 1 `ScheduleData_StepHeard` (0x1C10A8) and 3 `ScheduleData_StepDone` (0x1CA9C4);
+`ScheduleData_StepFailed` (0x1C0ED0) and the cycle's reset (0x1C0DC4) are called directly.
 - `scheduleSteps[122]`: 0x01 known (StepKnown, which also clears 0x80), 0x80 heard of
   (StepHeard, while not known), the outcome in 0x30 (0x10 done by StepDone, 0x20 failed by
-  StepFailed), 0x04 and 0x02 set by 0x1C0F80 and 0x1C0F50 once the notebook has shown the stamp
+  StepFailed), 0x04 and 0x02 set by 0x1C1188 and 0x1C1158 once the notebook has shown the stamp
   and the heard-of text, 0x08 the failure's mark shown, 0x40 done in an earlier cycle (the reset
   turns 0x10 into it, and clears the outcome unless the step's flag bit 0 keeps it). The entry
-  (0x5AC2A8) shows a step with 0x44 by its title, place and description; with outcome 0x20 and 0x08
+  (0x5AC138) shows a step with 0x44 by its title, place and description; with outcome 0x20 and 0x08
   by its failed title and description; with 0x80 and 0x02 as "???" (0x5207) with its heard-of
   description (and its place when the step's flag bit 1 is set); else "???" alone. Its row shows
   the person's face with 0x4C set, else frame 0x46 (no face), and the stamp (outcome 0x10 with
@@ -291,22 +291,22 @@ data, kind, operation, step), which for kind 0 runs operation 0 `ScheduleData_St
   with no step known (StepHeard), 0x10 done (StepDone, with its last step or every step done as
   its flag says) and 0x40 a step done short of that, 0x400 the done shown
   (`ScheduleScreen_CompleteEvent`) and 0x100 done in an earlier cycle (the reset turns 0x10 into
-  it). The list (0x5B2E9C) holds the events with bit 0, 1 or 0x80 under three headings, sorted by
+  it). The list (0x5B2D2C) holds the events with bit 0, 1 or 0x80 under three headings, sorted by
   item: 0x2040 "Ongoing Events" (message 0x5202) with the events started (item 0x3000 | event),
   0x4041 "Rumored Events" (0x5203) with those only heard of (0x5000 | event), 0x8042 "Completed
   Events" (0x5204) with those done (0x400 or 0x100: 0x9000 | event). Each item's record at
   `ScheduleScreen` + 0x6C (0x12 bytes: the step count, the step shown, then the steps two bytes
   apart) gives the row's face: the shown step's person.
 - `schedulePeople[28]`: bit 0 named (the Schedule page shows the name and description only then,
-  0x5AF714); StepKnown and StepFailed set bit 1 for the step's people, and the days' table lists a
-  person with bit 1 or 2 set, or 0x8 (0x5AD1A8).
+  0x5AF5A4); StepKnown and StepFailed set bit 1 for the step's people, and the days' table lists a
+  person with bit 1 or 2 set, or 0x8 (0x5AD038).
 - `scheduleAlarm` (+0x1A24): a person (0xFF none), a day and a time. Schedule's alarm mode
-  (0x5ADE7C) picks an hour from the table at 0x62120C (0x0000 to 0xF555, 0xAAA apart) and a day,
+  (0x5ADD0C) picks an hour from the table at 0x620F90 (0x0000 to 0xF555, 0xAAA apart) and a day,
   1 to 3, stepping past midnight; A sets the alarm for the cursor's person with
-  `ScheduleData_SetAlarm` (0x5B4FF4: data, person, day, time) and shows message 0x5201, X clears it
-  with `ScheduleData_ClearAlarm` (0x5B506C) and shows 0x5200. Play (0x109F14) rings it while
+  `ScheduleData_SetAlarm` (0x5B4E84: data, person, day, time) and shows message 0x5201, X clears it
+  with `ScheduleData_ClearAlarm` (0x5B4EFC) and shows 0x5200. Play (0x109F40) rings it while
   `save.day` is the alarm's day and `save.time` has reached its time. The table marks the alarm's
-  person's row (0x5ABD68).
+  person's row (0x5ABBF8).
 
 ## Elements
 
@@ -397,11 +397,11 @@ A made `QuestCategoryPlate` starts with its text group
 whose `plate_g` is the fill and `light_frame_pane00` to `02` the gold frame (z3d-mods menu2 to
 menu5). A title bar's title shows through `title_text_pane`: `title_text` reads hidden (flags 0xE)
 while it draws, and hiding the pane hides the title (menu5).
-A layout's animation players are found by name with `UiLayout_FindPlayer` (0x151270) and its
-animations with `UiLayout_FindAnim` (0x169CF4); `AnimPlayer_SetAnim` (0x1C1154) binds an
-animation to a player (its speed at +0x14) and `AnimPlayer_SetFrame` (0x192984: the player, the
+A layout's animation players are found by name with `UiLayout_FindPlayer` (0x1513b8) and its
+animations with `UiLayout_FindAnim` (0x169E50); `AnimPlayer_SetAnim` (0x1C135C) binds an
+animation to a player (its speed at +0x14) and `AnimPlayer_SetFrame` (0x192ae0: the player, the
 frame in s0) holds it at a frame, clamped to the animation's length. The notebook's
-`ChrIconButton`, one per step on the entry page (0x13A940), shows the person's face through its
+`ChrIconButton`, one per step on the entry page (0x13A968), shows the person's face through its
 player `change` on `char_change_anim` (the frame is the person's code less 0x6C, 0x46 no face) and
 the stamp through `frame` on `switch_chr_frame_anim` (0 none, 1 the stamp, 2 the failure's mark).
 `EdgeText`'s `text` is a group whose element is not a text: set on it, the layout at 0x195FD4
