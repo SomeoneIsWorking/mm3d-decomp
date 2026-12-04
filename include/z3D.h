@@ -113,7 +113,7 @@ typedef struct SaveData {
     /* 0x17E4 */ char unk_17E4[0xC0];
     /* 0x18A4 */ uint16_t scheduleSteps[122]; // by ScheduleStep: SCHEDULE_STEP_*
     /* 0x1998 */ char unk_1998[0x2C];
-    /* 0x19C4 */ uint16_t schedulePeople[28]; // by SchedulePerson: SCHEDULE_PERSON_MET
+    /* 0x19C4 */ uint16_t schedulePeople[28]; // by SchedulePerson: SCHEDULE_PERSON_*
     /* 0x19FC */ char unk_19FC[0x2C];
     /* 0x1A28 */ uint8_t itemGrid[20]; // the Items screen's cells, five to a row: an inventory slot
     /* 0x1A3C */ uint8_t maskGrid[24]; // the Masks screen's cells, six to a row
@@ -988,25 +988,33 @@ extern ScheduleData gScheduleData; // 0x0072F060
 #define SCHEDULE_PERSON_COUNT 28
 #define SCHEDULE_STEP_NONE 0xFF
 #define SCHEDULE_EVENT_DONE_LAST 0x1
+// ScheduleScreen + 0x6C: per list item, the step count, the step shown, then the steps 2 bytes apart.
+#define SCHEDULE_SCREEN_ITEM_STEPS 0x6C
+#define SCHEDULE_ITEM_STEPS_SIZE 0x12
 #define SCHEDULE_STEP_DATA_KEPT 0x1 // stays done across cycles
 #define SCHEDULE_STEP_DATA_HEARD_PLACE 0x2 // its place shows while only heard of
 // SaveData.scheduleEvents[].flags
 #define SCHEDULE_EVENT_STARTED 0x3
+#define SCHEDULE_EVENT_DONE 0x10
 #define SCHEDULE_EVENT_HEARD 0x80
 #define SCHEDULE_EVENT_DONE_BEFORE 0x100
-#define SCHEDULE_EVENT_DONE 0x400
+#define SCHEDULE_EVENT_DONE_SHOWN 0x400
 // SaveData.scheduleSteps[]
+#define SCHEDULE_STEP_KNOWN 0x1
 #define SCHEDULE_STEP_HEARD_SHOWN 0x2 // with SCHEDULE_STEP_HEARD the entry shows it as heard of
-#define SCHEDULE_STEP_STAMPED 0x4 // with SCHEDULE_STEP_SUCCESS
-#define SCHEDULE_STEP_FAILED 0x8 // with SCHEDULE_STEP_FAILURE
+#define SCHEDULE_STEP_STAMPED 0x4 // with SCHEDULE_STEP_DONE
+#define SCHEDULE_STEP_FAILED_SHOWN 0x8 // with SCHEDULE_STEP_FAILED
 #define SCHEDULE_STEP_OUTCOME 0x30
-#define SCHEDULE_STEP_SUCCESS 0x10
-#define SCHEDULE_STEP_FAILURE 0x20
+#define SCHEDULE_STEP_DONE 0x10
+#define SCHEDULE_STEP_FAILED 0x20
 #define SCHEDULE_STEP_DONE_BEFORE 0x40
 #define SCHEDULE_STEP_HEARD 0x80
-#define SCHEDULE_STEP_KNOWN 0x44 // shown by title, place and description
+#define SCHEDULE_STEP_SHOWN 0x44 // the entry shows its title, place and description
 #define SCHEDULE_STEP_FACE 0x4C // its row shows the person's face
-#define SCHEDULE_PERSON_MET 0x1
+// SaveData.schedulePeople[]: named, and on the days' table with bit 1 or 2 or SCHEDULE_PERSON_LISTED_TOO.
+#define SCHEDULE_PERSON_NAMED 0x1
+#define SCHEDULE_PERSON_LISTED 0x6
+#define SCHEDULE_PERSON_LISTED_TOO 0x8
 #define SCHEDULE_PERSON_CODE_FIRST 0x6C
 #define SCHEDULE_FACE_NONE 0x46 // the face's frame of a step not known
 // ScheduleScreen.listItems' kinds and headings, in the list's order.

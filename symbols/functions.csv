@@ -27,6 +27,7 @@ vaddr,name
 0014eccc,Audio_SetVolumeSetting
 0014f698,Play_Main
 0014fcd4,ScheduleData_Link
+00151270,UiLayout_FindPlayer
 00151354,UiWidget_SetLayout
 0015bc00,nngxRunCmdlist
 0015caa4,CommonData_Init
@@ -37,6 +38,7 @@ vaddr,name
 001692b8,UiWidget_SetMessage
 0016962c,LayoutManager_Create
 00169824,LayoutDrawManager_Get
+00169cf4,UiLayout_FindAnim
 0016a014,LayoutManager_FindId
 0016ebac,func_0016EBAC
 001707cc,func_001707CC
@@ -55,6 +57,8 @@ vaddr,name
 0018da50,SaveFile_StartWrite
 0018efd0,ScheduleData_Get
 0018f488,Target_Draw
+00191eac,AnimPlayer_Play
+00192984,AnimPlayer_SetFrame
 00192ad0,UiTitleBar_SetDay
 00194ca8,AnimPlayerList_Update
 00195478,PlayHud_Draw
@@ -63,10 +67,15 @@ vaddr,name
 001b4ee8,Save_Checksum
 001b8bdc,MessageSet_Parse
 001bf070,OLib_Vec3fDiffToVecGeo
-001c0dc4,ScheduleData_ResetCycle
-001c0ed0,ScheduleData_StepDone
+001c0bbc,ScheduleData_ResetCycle
+001c0cc8,ScheduleData_StepFailed
+001c0ea0,ScheduleData_StepHeard
+001c0fb0,ScheduleData_Event
+001c1154,AnimPlayer_SetAnim
 001c5018,Message_GetState
 001c51d0,MessageMgr_Get
+001ca5c0,ScheduleData_StepKnown
+001ca7bc,ScheduleData_StepDone
 001d11cc,MessageWindow_SetText
 001d1d9c,MessageWindow_StartPrinter
 001d85b8,MessagePrinter_Update
@@ -132,6 +141,7 @@ vaddr,name
 005ab8c4,ScheduleScreen_DrawEntry
 005ab96c,ScheduleScreen_DrawTopB
 005ac2a8,ScheduleScreen_FillEntry
+005ad1a8,ScheduleScreen_FillTable
 005af714,ScheduleScreen_FillPerson
 005b109c,ScheduleScreen_ListMove
 005b2e9c,ScheduleScreen_BuildList
