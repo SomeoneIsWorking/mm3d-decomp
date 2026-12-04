@@ -9,7 +9,8 @@ engine can render MM using OoT3D-style assets instead of guessing from N64 MM (2
 The USA **1.0** executable (asset paths `C:\Jenkins\workspace\joker\...`). Project Restoration
 v110 produces this layout from the USA 1.1 dump (`joker-1_1_0`), so mods that ride on Project
 Restoration use these addresses unchanged: the LDR at 0x1F6524 and `z_player.cpp(28254)` at
-0x64656C are byte-exact in its output. Named addresses are in `symbols/functions.csv` and
+0x64656C are byte-exact in its output. Disassemble that output, never the 1.1 dump itself: code
+between them moves by tens to hundreds of bytes. Named addresses are in `symbols/functions.csv` and
 `include/z3D.h`; cutscene findings in `docs/cutscene.md`. Raw Ghidra output (`build/decomp/`,
 `src/<module>/`) is regenerated locally by the tools and gitignored.
 
