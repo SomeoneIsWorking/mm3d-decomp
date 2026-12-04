@@ -62,6 +62,7 @@ vaddr,name
 001bf070,OLib_Vec3fDiffToVecGeo
 001c5018,Message_GetState
 001c51d0,MessageMgr_Get
+001d11cc,MessageWindow_SetText
 001d1d9c,MessageWindow_StartPrinter
 001d85b8,MessagePrinter_Update
 001d87d0,MessagePrinter_Reset

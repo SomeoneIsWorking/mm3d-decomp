@@ -80,6 +80,16 @@ again in the frames A is held (`txt-mm-p7`).
   `Message_DispatchControlCode` (0x1963C8), one call per control code. Most codes append an
   element to the set; the name, number and time codes append characters.
 - `MessageSet_Parse` also copies the entry's flags into the manager: bit 0 to mgr +0x80.
+- The window's message id is at mgr +0x70 (0x1701 with the Hero's Bow under the Items screen's
+  cursor). `UiWidget_SetMessage` (docs/ui.md "Elements") parses into the same set (+0x38, the
+  language from +0x28) and lays its pane out from it, so a label set while the window prints
+  leaves the window's printer walking a shorter set: it fetched a null element and jumped to 0
+  from 0x1D847C (z3d-mods atlas11 to atlas17). Parsing the id back alone did not mend it
+  (atlas20): the window's elements also need its layout pass.
+- `MessageWindow_SetText(window, id, box)` (0x1D11CC) sets the window's message: the id at
+  window +0x3F4, `MessageSet_Parse` into the manager's set, a layout pass over the box's
+  elements into the text state (+0x364), then its printer made again over them (0x1D83E0 on
+  +0x368). The manager's update calls it with the window's own id (0x1CD0E4).
 - An element's method at vtable +0x10 takes a visitor and calls the visitor's method for its
   code. Two visitors walk the set: the text state's layout (window +0x364, visitor at +0xC,
   vtable 0x63C8D8), which places glyphs and lines, and the printer.

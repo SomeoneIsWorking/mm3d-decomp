@@ -949,6 +949,15 @@ typedef struct MessagePrinter {
 
 // The message window (gMessageObject): its printer.
 #define MESSAGE_WINDOW_PRINTER 0x368
+// MessageMgr_Get's manager (docs/message.md): its language, its window (gMessageObject), the
+// window's message set, which UiWidget_SetMessage parses every message into, and its message id.
+#define MESSAGE_MGR_LANGUAGE 0x28
+#define MESSAGE_MGR_WINDOW 0x2C
+#define MESSAGE_MGR_SET 0x38
+#define MESSAGE_MGR_TEXT_ID 0x70
+// The window's message, which MessageWindow_SetText takes.
+#define MESSAGE_WINDOW_TEXT_ID 0x3F4
+
 // MessageMgr_DrawWindow's call of LayoutDrawManager_Draw queueing the window, a layout whose root
 // is the box's middle (200, 195 in play), on queue 3.
 #define MESSAGE_MGR_DRAW_WINDOW_CALL 0x60
@@ -1131,13 +1140,35 @@ typedef struct MainScreen {
 #define ITEM_ICON_BUTTON_ICON 0x1C0
 // Texture_InitFromCtxb's object: a vtable, the ctxb header and the GPU texture (docs/ui.md "Elements").
 #define TEXTURE_SIZE 0x58
-// A picture element (vtable 0x63CE98): its texture object, offset, size and (u0, v0, u1, v1).
+// A picture element (vtable 0x63CE98): its texture object, offset, size and texture rect (u, v,
+// width, height).
 #define PICTURE_TEXTURE 0x10
 #define PICTURE_OFFSET 0x14
 #define PICTURE_SIZE 0x20
 #define PICTURE_UV 0x28
 // A pane's element.
 #define UI_PANE_ELEMENT 0x28
+// A text element (vtable 0x63C844): its box's offset from the pane and size, its shadow's offset
+// (none at 0, 0), its lines' alignment (TEXT_ALIGN_*) and vertical place in the box (0 and 3
+// centred, 2 and 5 at the bottom, else the top), the gap after each glyph, its colours by colour
+// code, RGBA floats, and its glyphs' quads, TEXT_GLYPH_SIZE bytes each, the first's top at TEXT_GLYPH_Y.
+#define TEXT_OFFSET 0x10
+#define TEXT_BOX 0x1C
+#define TEXT_SHADOW 0x34
+#define TEXT_ALIGNMENT 0x3C
+#define TEXT_VERTICAL 0x40
+#define TEXT_SPACING 0x48
+#define TEXT_COLOURS 0x78
+#define TEXT_COLOUR_SIZE 0x10
+#define TEXT_COLOUR_COUNT 10
+#define TEXT_GLYPHS 0x2FC
+#define TEXT_GLYPH_COUNT 0x300
+#define TEXT_GLYPH_ROOM 0x304
+#define TEXT_GLYPH_SIZE 0x3C
+#define TEXT_GLYPH_Y 0x18
+#define TEXT_ALIGN_CENTRE 0
+#define TEXT_ALIGN_LEFT 1
+#define TEXT_ALIGN_RIGHT 2
 
 // The frame's 2D draw queues (docs/hud.md "Minimap"): a drawable and its priority per entry, the
 // queue drawn in ascending priority.
@@ -1178,6 +1209,18 @@ typedef struct QuadBatch {
     /* 0x2FC */ char unk_2FC[0x9C];
     /* 0x398 */ float* colors; // 16 a quad: four RGBA corners, or none
 } QuadBatch; // size = 0x39C (at least)
+
+// A draw queue's layouts by order (0x1B89D4, docs/ui.md "Making layouts"); the manager
+// LayoutDrawManager_Draw takes holds each queue's list at +8 + queue * 4.
+#define LAYOUT_DRAW_MANAGER_LISTS 8
+#define LAYOUT_DRAW_ORDERS 16
+#define LAYOUT_DRAW_ORDER_CAPACITY 32
+typedef struct LayoutDrawList {
+    /* 0x000 */ char unk_000[4];
+    /* 0x004 */ void* layouts[LAYOUT_DRAW_ORDERS][LAYOUT_DRAW_ORDER_CAPACITY];
+    /* 0x804 */ uint32_t counts[LAYOUT_DRAW_ORDERS];
+    /* 0x844 */ uint32_t total;
+} LayoutDrawList;
 
 // sItemIconFrames: no icon.
 #define ITEM_ICON_NONE 0xFF
