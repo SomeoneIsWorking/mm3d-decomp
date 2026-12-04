@@ -66,6 +66,14 @@ typedef struct EquipmentData {
     /* 0x28 */ uint16_t swordShield;
 } EquipmentData; // size = 0x2A
 
+// SaveData.scheduleEvents: an event's state in the notebook (docs/ui.md "The notebook's data").
+typedef struct ScheduleEventState {
+    /* 0x00 */ uint8_t unk_00; // cleared by the cycle's reset
+    /* 0x01 */ char unk_01[0x1];
+    /* 0x02 */ uint16_t flags; // SCHEDULE_EVENT_*
+    /* 0x04 */ char unk_04[0x8];
+} ScheduleEventState; // size = 0xC
+
 typedef struct SaveData {
     /* 0x0000 */ char unk_0000[0x4];
     /* 0x0004 */ uint8_t isNight;
@@ -100,7 +108,13 @@ typedef struct SaveData {
     /* 0x11E8 */ uint32_t scenesVisible[SCENES_VISIBLE_WORDS]; // a scene's map in play and on the Map screen: bit sceneNum % 32 of word sceneNum / 32 (Tingle's maps)
     /* 0x1204 */ char unk_1204[0x44];
     /* 0x1248 */ uint8_t weekEventReg[100]; // flag n is byte n / 8, bit n % 8
-    /* 0x12AC */ char unk_12AC[0x77C];
+    /* 0x12AC */ char unk_12AC[0x238];
+    /* 0x14E4 */ ScheduleEventState scheduleEvents[64]; // by ScheduleEvent
+    /* 0x17E4 */ char unk_17E4[0xC0];
+    /* 0x18A4 */ uint16_t scheduleSteps[122]; // by ScheduleStep: SCHEDULE_STEP_*
+    /* 0x1998 */ char unk_1998[0x2C];
+    /* 0x19C4 */ uint16_t schedulePeople[28]; // by SchedulePerson: SCHEDULE_PERSON_MET
+    /* 0x19FC */ char unk_19FC[0x2C];
     /* 0x1A28 */ uint8_t itemGrid[20]; // the Items screen's cells, five to a row: an inventory slot
     /* 0x1A3C */ uint8_t maskGrid[24]; // the Masks screen's cells, six to a row
     /* 0x1A54 */ char unk_1A54[0x34];
@@ -913,6 +927,96 @@ typedef struct ScheduleScreen {
 // _DrawTopA's and _DrawTopB's black: func_00179AE8 (func_00175BE4's object, lane, rgba, order).
 #define SCHEDULE_DIM_ALPHA 0xD0
 #define SCHEDULE_DIM_LANE 4
+
+// The notebook's data, rom:/layout/schedule/schedule.scd (docs/ui.md "The notebook's data").
+typedef struct ScheduleEvent {
+    /* 0x00 */ uint8_t stepCount;
+    /* 0x01 */ char unk_01[0x1];
+    /* 0x02 */ uint8_t flags; // SCHEDULE_EVENT_DONE_LAST: done with its last step, else with every step
+    /* 0x03 */ char unk_03[0x1];
+    /* 0x04 */ uint16_t steps[8]; // ScheduleStep indices; 0xFF past stepCount
+    /* 0x14 */ uint32_t title; // a message
+} ScheduleEvent; // size = 0x18
+typedef struct ScheduleStep {
+    /* 0x00 */ uint8_t person; // SchedulePerson.code
+    /* 0x01 */ char unk_01[0x3];
+    /* 0x04 */ uint32_t title;
+    /* 0x08 */ char unk_08[0x8];
+    /* 0x10 */ uint32_t place;
+    /* 0x14 */ char unk_14[0x8];
+    /* 0x1C */ uint16_t start[3]; // by day: hour << 8 | minute; 0 when not that day
+    /* 0x22 */ uint16_t end[3];
+    /* 0x28 */ uint32_t description;
+    /* 0x2C */ uint8_t flags; // SCHEDULE_STEP_DATA_*
+    /* 0x2D */ char unk_2D[0x5];
+    /* 0x32 */ uint8_t rewards[2]; // items; 0xFF none
+    /* 0x34 */ char unk_34[0x10];
+    /* 0x44 */ uint32_t heardDescription; // shown while only heard of
+    /* 0x48 */ char unk_48[0xC];
+    /* 0x54 */ uint32_t failedTitle;
+    /* 0x58 */ uint32_t failedDescription;
+} ScheduleStep; // size = 0x5C
+typedef struct SchedulePersonStep {
+    /* 0x00 */ uint8_t step; // 0xFF ends the list
+    /* 0x01 */ char unk_01[0x3];
+    /* 0x04 */ uint8_t part; // 1, then 2 for a step's second bar
+    /* 0x05 */ char unk_05[0x3];
+} SchedulePersonStep; // size = 0x8
+typedef struct SchedulePerson {
+    /* 0x00 */ char unk_00[0x1];
+    /* 0x01 */ uint8_t code; // SCHEDULE_PERSON_CODE_FIRST + the face's frame
+    /* 0x02 */ char unk_02[0x2];
+    /* 0x04 */ uint32_t name;
+    /* 0x08 */ uint32_t description;
+    /* 0x0C */ SchedulePersonStep steps[8];
+} SchedulePerson; // size = 0x4C
+typedef struct ScheduleStepLinks {
+    /* 0x00 */ uint8_t events[4]; // index + 1; 0 none
+    /* 0x04 */ uint8_t people[4];
+} ScheduleStepLinks; // size = 0x8
+typedef struct ScheduleData {
+    /* 0x00 */ void* file;
+    /* 0x04 */ uint8_t* header; // "scd", version, then the three counts
+    /* 0x08 */ ScheduleEvent* events;
+    /* 0x0C */ ScheduleStep* steps;
+    /* 0x10 */ SchedulePerson* people;
+    /* 0x14 */ ScheduleStepLinks links[122]; // by step, from ScheduleData_Link
+} ScheduleData;
+extern ScheduleData gScheduleData; // 0x0072F060
+#define SCHEDULE_EVENT_COUNT 64
+#define SCHEDULE_STEP_COUNT 122
+#define SCHEDULE_PERSON_COUNT 28
+#define SCHEDULE_STEP_NONE 0xFF
+#define SCHEDULE_EVENT_DONE_LAST 0x1
+#define SCHEDULE_STEP_DATA_KEPT 0x1 // stays done across cycles
+#define SCHEDULE_STEP_DATA_HEARD_PLACE 0x2 // its place shows while only heard of
+// SaveData.scheduleEvents[].flags
+#define SCHEDULE_EVENT_STARTED 0x3
+#define SCHEDULE_EVENT_HEARD 0x80
+#define SCHEDULE_EVENT_DONE_BEFORE 0x100
+#define SCHEDULE_EVENT_DONE 0x400
+// SaveData.scheduleSteps[]
+#define SCHEDULE_STEP_HEARD_SHOWN 0x2 // with SCHEDULE_STEP_HEARD the entry shows it as heard of
+#define SCHEDULE_STEP_STAMPED 0x4 // with SCHEDULE_STEP_SUCCESS
+#define SCHEDULE_STEP_FAILED 0x8 // with SCHEDULE_STEP_FAILURE
+#define SCHEDULE_STEP_OUTCOME 0x30
+#define SCHEDULE_STEP_SUCCESS 0x10
+#define SCHEDULE_STEP_FAILURE 0x20
+#define SCHEDULE_STEP_DONE_BEFORE 0x40
+#define SCHEDULE_STEP_HEARD 0x80
+#define SCHEDULE_STEP_KNOWN 0x44 // shown by title, place and description
+#define SCHEDULE_STEP_FACE 0x4C // its row shows the person's face
+#define SCHEDULE_PERSON_MET 0x1
+#define SCHEDULE_PERSON_CODE_FIRST 0x6C
+#define SCHEDULE_FACE_NONE 0x46 // the face's frame of a step not known
+// ScheduleScreen.listItems' kinds and headings, in the list's order.
+#define SCHEDULE_ITEM_ONGOING 0x3000
+#define SCHEDULE_ITEM_HEARD 0x5000
+#define SCHEDULE_ITEM_DONE 0x9000
+#define MESSAGE_SCHEDULE_ONGOING 0x5202
+#define MESSAGE_SCHEDULE_HEARD 0x5203
+#define MESSAGE_SCHEDULE_DONE 0x5204
+#define MESSAGE_SCHEDULE_UNKNOWN 0x5207 // "???"
 
 // gOcarinaListSongs: an entry's value less this is its row of gOcarinaSongButtons.
 #define OCARINA_LIST_SONG_BASE 0x12

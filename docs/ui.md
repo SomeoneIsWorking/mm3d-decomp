@@ -250,6 +250,46 @@ entry at +0x10 with identity matrices and flags 7, working out its matrices from
 places; the screens' updates run it, so a root placed after it is
 drawn at its old place until the next frame unless it is run again.
 
+## The notebook's data
+
+What the notebook shows is `rom:/layout/schedule/schedule.scd`, read by `ScheduleData_Load`
+(0x5B4E24, from the screen's init 0x5A9D94) into `gScheduleData` (0x72F060, returned by
+0x18EFD0), and the save's state of each event, step and person. The file: "scd", version 1,
+then the counts of events (64), steps (122) and people (28), then the three tables
+(`ScheduleEvent`, `ScheduleStep`, `SchedulePerson` in include/z3D.h). `ScheduleData_Link`
+(0x14FCD4) then notes for each step the events (index + 1) and the people (whose entry for it
+has part 1) it belongs to.
+
+- An event: its steps, its title message (0x4F4D "A Stay at Stock Pot Inn" is event 0), and a
+  flag: with bit 0 it is done with its last step, without with every step
+  (`ScheduleScreen_CompleteEvent`, 0x5B35E0, which then sets the event's done bit).
+- A step: its person's code (0x6C Anju, one per person, the face's frame less 0x6C), its title,
+  place, description, the description while only heard of, the title and description when it
+  failed, two reward items (0xFF none; 0x27 the Room Key), and its times by day: hour << 8 |
+  minute, the start at +0x1C and the end at +0x22 for days 1 to 3, 0 when not that day
+  (step 0, the Inn's check-in: day 1 13:50 to 16:10; step 3, the pendant: day 1 16:10 to 21:00
+  and day 2 6:00 to 12:00). 6:00 to 5:59 is the whole day.
+- A person: the code, name and description messages, and eight entries (step, part; 0xFF ends):
+  a step in two parts is two bars, the pendant's on days 1 and 2.
+
+The state lives in `SaveData` (include/z3D.h):
+- `scheduleEvents[64]`, a word each at +2: bits 0 and 1 a step done (`ScheduleData_StepDone`,
+  0x1C0ED0, sets bit 0 for the first and bit 2 after), 0x80 heard of with no step done
+  (0x1C10A8), 0x400 done (0x1C1090), 0x100 done in an earlier cycle (the cycle's reset,
+  0x1C0DC4, turns 0x10 into it). The list (0x5B2E9C) holds the events with bit 0, 1 or 0x80 under
+  three headings, sorted by item: 0x2040 "Ongoing Events" (message 0x5202) with the events
+  started (item 0x3000 | event), 0x4041 "Rumored Events" (0x5203) with those only heard of
+  (0x5000 | event), 0x8042 "Completed Events" (0x5204) with those done (0x9000 | event).
+- `scheduleSteps[122]`: 0x30 the outcome (0x10 success, 0x20 failure), 0x04 stamped (with 0x10),
+  0x08 failed (with 0x20), 0x40 done in an earlier cycle (kept by the reset when the step's flag
+  bit 0 is set), 0x80 with 0x02 heard of, 0x01 and 0x02 set by 0x1C0E94 and 0x1C1158. The entry
+  (0x5AC2A8) shows a step with 0x44 by its title, place and description; failed by its failed
+  title and description; heard of as "???" (0x5207) with its heard-of description (and its
+  place when the step's flag bit 1 is set); else "???" alone. Its row shows the person's face
+  with 0x4C set, else frame 0x46 (no face), and the stamp (1) or the failure's mark (2).
+- `schedulePeople[28]`: bit 0 met; the Schedule page shows the person's name and description
+  only then (0x5AF714).
+
 ## Elements
 
 A pane's `element` (+0x28) is what it draws, and `bounds` (+0x2C) its screen rect as last drawn
