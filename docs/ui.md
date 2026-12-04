@@ -300,6 +300,13 @@ data, kind, operation, step), which for kind 0 runs operation 0 `ScheduleData_St
 - `schedulePeople[28]`: bit 0 named (the Schedule page shows the name and description only then,
   0x5AF714); StepKnown and StepFailed set bit 1 for the step's people, and the days' table lists a
   person with bit 1 or 2 set, or 0x8 (0x5AD1A8).
+- `scheduleAlarm` (+0x1A24): a person (0xFF none), a day and a time. Schedule's alarm mode
+  (0x5ADE7C) picks an hour from the table at 0x62120C (0x0000 to 0xF555, 0xAAA apart) and a day,
+  1 to 3, stepping past midnight; A sets the alarm for the cursor's person with
+  `ScheduleData_SetAlarm` (0x5B4FF4: data, person, day, time) and shows message 0x5201, X clears it
+  with `ScheduleData_ClearAlarm` (0x5B506C) and shows 0x5200. Play (0x109F14) rings it while
+  `save.day` is the alarm's day and `save.time` has reached its time. The table marks the alarm's
+  person's row (0x5ABD68).
 
 ## Elements
 
