@@ -229,7 +229,11 @@ person's box `sche_quest_detail` (150, 139), the times `event_time_g`, the popup
 
 `LayoutDrawManager_Get` (0x169824) returns the manager the screens queue on, and
 `LayoutDrawManager_Draw` adds the layout to the list at +8 + queue * 4 and counts at +0x20, so
-there are six queues, 0 to 5: a queue past 5 lands on the counter or past it. `UiLayout_Calc`
+there are six queues, 0 to 5: a queue past 5 lands on the counter or past it. A queue's list
+(`LayoutDrawList`, filled by 0x1B89D4) keeps 16 orders of 32 layouts each, the order the last
+argument: its layouts at +4 + order * 0x80, its count at +0x804 + order * 4, the list's total at
++0x844. Nothing checks either bound; an order past 15 or a 33rd layout in one writes past its
+place (z3d-mods atlas1, which crashed in the GPU's command writes). `UiLayout_Calc`
 (0x161AE8: layout, and a float step in s0 that advances its animations) runs the layout's vtable
 entry at +0x10 with identity matrices and flags 7, working out its matrices from its widgets'
 places; the screens' updates run it, so a root placed after it is
@@ -240,15 +244,30 @@ drawn at its old place until the next frame unless it is run again.
 A pane's `element` (+0x28) is what it draws, and `bounds` (+0x2C) its screen rect as last drawn
 (left, top, right, bottom). A text element (vtable 0x63C844) holds its offset from the pane's
 origin at +0x10 (x, y, z), its box at +0x1C (width, height: the notebook entry's title 302 by
-24, its description 288 by 72), a pointer at +0x24 (0x72F7F0 in both) and at +0x28, and 0.9 at
-+0x64, then its colours. A picture element (vtable 0x63CE98, 0x7C bytes each) holds its offset at
+24, its description 288 by 72), a pointer at +0x24 (0x72F7F0 in both), its font at +0x28 (0
+for the message manager's, manager + 0x84, 0x6B377C), its shadow's offset at +0x34 (x, y; no
+shadow at 0, 0), its lines' alignment at +0x3C (0 centred, 1 left, 2 right in its box), their
+vertical place at +0x40 (0 and 3 centred in the box, 2 and 5 at its bottom, else its top:
+0x1BDD14), its default colour index at +0x44, the gap after each glyph at +0x48, and 0.9 at
++0x64, then its ten colours, RGBA floats, 16 bytes each, by colour index: 0, the messages' body,
+at +0x78, 1 (1, 0.247, 0) at +0x88; flags follow at +0x118. It is built from its
+descriptor (in the layout file a pane record `03 00 28 00`, then the offset, the box, the
+shadow, a u16 of flags, alignment in bits 0 and 1, the vertical place in bits 4 to 6 and the
+colour index in bits 8 to 11, then the glyph room as a u16 at +0x26). `UiWidget_SetMessage` (0,
+pane, message, a, b, c, d) sets +0x44 to a, +0x54 to b, +0x40 to 3 when c is 0 (else 0) and the
+alignment to d, and lays the glyphs out then, so a colour written after it shows only at the next
+message, and its lines are always centred in the box. The US messages pick colour indices 0 to 8
+with code 0x3A (7 only in message boxes: the Silver Rupee, Garo's; 8 the Scarecrow's Song and
+the Stray Fairies); 9 is never picked. A made `QuestPlate`'s `e_quest_title_pane` box is
+208 by 24 at (-122, -13) from the plate's root (z3d-mods atlas8, atlas9). A picture element (vtable 0x63CE98, 0x7C bytes each) holds its offset at
 +0x14 and size at +0x20, its texture at +0x10 (the `ctxb` file as loaded, a 0x63BABC object
-holding the file from +4), then its texture coordinates at +0x28 (right u, left u, top v, bottom v):
-`QuestCategoryPlate`'s fill `category_plate_pane01` samples `plate.ctxb` (Joker.Main.gar, 256 by
-256) at u 0 to 0.0625, v 0 to 0.3125, its frame `light_frame_pane01` the same file at u 0.6875 to
-0.8281, v 0 to 0.2812. The element is built by 0x603554 from its 0x68-byte descriptor, copied to
-+0x14: offset, size, then the coordinates as (u0, v0, u1, v1), (0, 0, 1, 1) by default
-(0x603374), read when it draws. A texture object (0x58 bytes, vtable 0x63BABC) is made from a
+holding the file from +4), then its texture rect at +0x28 as (u, v, width, height) in texture
+units, its top left first: `QuestCategoryPlate`'s fill `category_plate_pane01` holds (0, 0, 0.0625,
+0.3125) of `plate.ctxb` (Joker.Main.gar, 256 by 256). The element is built by 0x603554 from its
+0x68-byte descriptor, copied to +0x14: offset, size, then the rect, (0, 0, 1, 1) by default
+(0x603374), read when it draws. The offset is the quad's top left from its pane, y down, and the
+size runs right and down from it: offset (0, 0) puts the top left on the pane's place. A rect
+written as (u0, v0, u1, v1) drew from (u0, v0) across u1 by v1 of the texture (z3d-mods atlas6). A texture object (0x58 bytes, vtable 0x63BABC) is made from a
 `ctxb` file's bytes anywhere in memory by 0x124D94 (object, bytes, 0, 0), which copies the
 0x48-byte header and makes the GPU texture through 0x1406F4; the HOME sign's
 `rom:/os_home_nix_sign.ctxb` is made so (0x11F50C). Pointed at a texture made so from a 256 by
@@ -264,7 +283,20 @@ through 0x195FD4, whose glyphs `TextElement_AddGlyph` (0x5FDB70) writes as quads
 +0x300, room +0x304) from the pen at +0x1B8 and +0x1BC; `TextElement_Print` (0x5FE358, the text
 vtable's seventh entry) runs it over a string. The element's +0x1C width does not wrap: the
 notebook's descriptions break where their messages break, the same at a width of 180 (pane9). A
-text is made larger or smaller by its pane's scale.
+text is made larger or smaller by its pane's scale. A message longer than the room lays out no
+glyph at all: the print stops at the room and sets +0x2F9, and 0x195FD4 then empties the text.
+The rooms are 64 glyphs (spaces count) in most of the layouts' texts (`QuestPlate`'s title, the
+lists' titles), 128 in `Telop`'s `e_time_telop_text` (128 by 72, in a group
+`e_time_telop_text_anim` that starts hidden) and 256 in `MessageWindow`, `PopupWindow`, the
+notebook's descriptions, `MenuMapDungeon`'s and `LapTimeSong`'s.
+
+The glyphs draw through 0x134DC0, a quad each by 0x144CB8, which colours a quad by its colour
+index: the first glyph of an index uploads that text's colour for it into a slot and keeps the
+slot at the renderer's +0xD04 + index × 4, and every later glyph of that index takes the kept
+colour, from whichever text, until the batch flushes (0x144BB4, when its constant slots run
+out). Two texts drawn together that give one index two colours show the first's on both, up to
+the next flush, partway through a word (z3d-mods atlas25: tabs drawn after a light one were light
+for 13 glyphs). A text that needs its own colour takes an index no other text drawn with it uses.
 
 ## Making layouts
 
