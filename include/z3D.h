@@ -74,6 +74,13 @@ typedef struct ScheduleEventState {
     /* 0x04 */ char unk_04[0x8];
 } ScheduleEventState; // size = 0xC
 
+// The notebook's alarm: play rings it on its day once the clock reaches its time.
+typedef struct ScheduleAlarm {
+    /* 0x0 */ uint8_t person; // SCHEDULE_ALARM_NONE when unset
+    /* 0x1 */ uint8_t day; // 1 to 3, as SaveData.day
+    /* 0x2 */ uint16_t time; // as SaveData.time, on the hour
+} ScheduleAlarm; // size = 0x4
+
 typedef struct SaveData {
     /* 0x0000 */ char unk_0000[0x4];
     /* 0x0004 */ uint8_t isNight;
@@ -114,7 +121,8 @@ typedef struct SaveData {
     /* 0x18A4 */ uint16_t scheduleSteps[122]; // by ScheduleStep: SCHEDULE_STEP_*
     /* 0x1998 */ char unk_1998[0x2C];
     /* 0x19C4 */ uint16_t schedulePeople[28]; // by SchedulePerson: SCHEDULE_PERSON_*
-    /* 0x19FC */ char unk_19FC[0x2C];
+    /* 0x19FC */ char unk_19FC[0x28];
+    /* 0x1A24 */ ScheduleAlarm scheduleAlarm;
     /* 0x1A28 */ uint8_t itemGrid[20]; // the Items screen's cells, five to a row: an inventory slot
     /* 0x1A3C */ uint8_t maskGrid[24]; // the Masks screen's cells, six to a row
     /* 0x1A54 */ char unk_1A54[0x34];
@@ -1017,6 +1025,7 @@ extern ScheduleData gScheduleData; // 0x0072F060
 #define SCHEDULE_PERSON_LISTED_TOO 0x8
 #define SCHEDULE_PERSON_CODE_FIRST 0x6C
 #define SCHEDULE_FACE_NONE 0x46 // the face's frame of a step not known
+#define SCHEDULE_ALARM_NONE 0xFF
 // ScheduleScreen.listItems' kinds and headings, in the list's order.
 #define SCHEDULE_ITEM_ONGOING 0x3000
 #define SCHEDULE_ITEM_HEARD 0x5000

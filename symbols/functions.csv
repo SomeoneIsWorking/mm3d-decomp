@@ -151,6 +151,8 @@ vaddr,name
 005b3ff8,ScheduleScreen_Draw
 005b475c,ScheduleScreen_Update
 005b4e24,ScheduleData_Load
+005b4ff4,ScheduleData_SetAlarm
+005b506c,ScheduleData_ClearAlarm
 005b821c,FileSelectScreen_UpdateStart
 005ba0dc,FileSelectScreen_Draw
 005ba3bc,FileSelectScreen_Init
