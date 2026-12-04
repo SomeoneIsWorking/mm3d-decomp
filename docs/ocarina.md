@@ -10,6 +10,12 @@ your instrument" and 0 on the song list; `songCursor` (+0x44) is the list's entr
 row (live, run ctl-mm4: 5 after a move down, 6 after a move right, the Goron Lullaby). A touch on
 the staff button (290, 215) opens the list; B closes the ocarina from either page.
 
+`OcarinaScreen_Update` (0x5A7B90) keeps the screen up only while play's halfword at +0x8366 is
+neither 0 nor 4 and the ocarina's state (0x60647C) reports it out; otherwise it writes the screen
+at +0x3C, the one it came from, into `nextScreen`. So the screen asked for from a pause screen
+goes straight back: from Masks it returned to Masks the next frame (z3d-mods run tabs4, a watch on
+`nextScreen`: 0x5A7E40 wrote Masks). Read from the disassembly besides that run.
+
 
 `OcarinaScreen_Draw` (0x5A74CC, `gOcarinaUiScreen`) queues `touchBackground` on 4, then on 5
 `playLayout` on "Play your instrument" (the prompt bar 12 to 308 by 4 to 44, the notes' buttons,
@@ -46,9 +52,9 @@ Soaring, Storms and the Sun's (the names from the N64 game's order; the bytes ar
 12 the Inverted Song of Time, 13 Double Time, 14 the Lullaby's intro.
 
 Live: the Song of Time's six notes, each held four frames with four empty ones between, are
-recognised ("[quote removed]") and the game returns to the first day (ctl-mm8). The
+recognised ("You played the Song of Time!") and the game returns to the first day (ctl-mm8). The
 same song played by hand on the buttons in the same file does the same, with no question asked
-first (ctl-mm9). After the return the game asks "[quote removed]" with Yes and No
+first (ctl-mm9). After the return the game asks "Do you want to save?" with Yes and No
 (ctl-pad2).
 
 ## Not done

@@ -118,6 +118,7 @@ vaddr,name
 005a4874,CommonData_Copy
 005a5edc,GearScreen_Draw
 005a74cc,OcarinaScreen_Draw
+005a7b90,OcarinaScreen_Update
 005a81ec,TitleScreen_Draw
 005a9ea8,ScheduleScreen_DrawTopA
 005aa1f8,ScheduleScreen_DrawList
