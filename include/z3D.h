@@ -789,6 +789,9 @@ typedef struct ItemScreen {
 #define ITEM_SCREEN_DRAW_CELL_CALL 0xD8
 #define MASK_SCREEN_DRAW_PAGE_CALL 0x1C
 #define MASK_SCREEN_DRAW_CELL_CALL 0xDC
+// ItemScreen_Update's calls of ItemScreen_StepColumn for Left and Right, from its start.
+#define ITEM_SCREEN_UPDATE_LEFT_CALL 0x170
+#define ITEM_SCREEN_UPDATE_RIGHT_CALL 0x1A8
 
 // The Gear screen (gUiScreens[UI_SCREEN_GEAR], docs/ui.md "Gear"). GearScreen_Draw queues
 // titleBar and picture on 2, touchBackground on 4, page on 5 and, while cursorShown, cursor on 5.
