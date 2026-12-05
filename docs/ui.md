@@ -425,6 +425,13 @@ frame 0xB4 without a count; else the item's frame, `Inventory_GetAmmo` (0x224EF8
 shown while `Inventory_SlotAmmoIndex` (0x1DB048, the slot's ammo entry) is not 0xFF, and the
 button dimmed while `ItemScreen_SlotUsable` (0x5A1738: the slot against the player's form) is 0.
 
+`ItemScreen_Update` (0x5C1328, the Items screen's, read from the disassembly) steps the cursor
+with the pad: Left and Right call `ItemScreen_StepColumn` (0x5A1468: the screen, the input, the
+step, the first column, the last; it wraps from one end to the other) with the last column
+`buttonColumn`, so one Right past the grid's fifth column puts the cursor on the item buttons'
+column (z3d-mods bcol2: a write watch on `cursorColumn` sees 1 to 5 from it). The other two
+callers of the step pass 5 as the last column.
+
 ## Map screen
 
 `MenuMapState.cpp` (0x594000 to 0x598000): 0x5975AC opens the screen, 0x594400 reads its input.
