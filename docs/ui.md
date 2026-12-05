@@ -404,6 +404,8 @@ frame in s0) holds it at a frame, clamped to the animation's length. The noteboo
 `ChrIconButton`, one per step on the entry page (0x13A968), shows the person's face through its
 player `change` on `char_change_anim` (the frame is the person's code less 0x6C, 0x46 no face) and
 the stamp through `frame` on `switch_chr_frame_anim` (0 none, 1 the stamp, 2 the failure's mark).
+Its group `icon_clock_g` is the alarm's clock, shown by default (a made one shows it on every
+face until hidden; seen in z3d-mods nbl2); `disp_a_icon_g`/`disp_a_icon_n` hold the A prompt.
 `EdgeText`'s `text` is a group whose element is not a text: set on it, the layout at 0x195FD4
 called through the element's +0x124, which held nothing, and jumped to 0 (probe2).
 
