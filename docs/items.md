@@ -41,6 +41,9 @@ cell of the third row.
 
 Live (z3d-mods run ctl-mask1): 0x39 (`ITEM_MASK_BUNNY`, the N64's id) written to slot 32
 (`SLOT_MASK_BUNNY`) shows the Bunny Hood in the Masks screen's second row, third cell.
+The masks keep the N64's ids from 0x32 in slot order: 0x32 to 0x35 written to slots 24 to 27 show
+the Deku, Goron, Zora and Fierce Deity masks with their names (`ITEM_MASK_DEKU` to
+`ITEM_MASK_FIERCE_DEITY`, the transformation masks), 0x36 the Mask of Truth (z3d-mods base2).
 
 `SaveData.itemGrid` (+0x1A28, 20 bytes, five to a row) and `maskGrid` (+0x1A3C, 24 bytes, six to
 a row; read from the disassembly, not seen) hold each cell's slot. A new file's item grid reads
