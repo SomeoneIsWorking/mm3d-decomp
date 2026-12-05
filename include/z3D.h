@@ -1298,7 +1298,10 @@ typedef struct MainScreen {
 #define TEXT_GLYPH_COUNT 0x300
 #define TEXT_GLYPH_ROOM 0x304
 #define TEXT_GLYPH_SIZE 0x3C
+#define TEXT_GLYPH_WIDTH 0x0C
+#define TEXT_GLYPH_X 0x14
 #define TEXT_GLYPH_Y 0x18
+#define TEXT_GLYPH_SCALE 0x1C
 #define TEXT_ALIGN_CENTRE 0
 #define TEXT_ALIGN_LEFT 1
 #define TEXT_ALIGN_RIGHT 2
