@@ -24,6 +24,9 @@
 #define ITEM_POWDER_KEG 0x0C
 #define ITEM_PICTOGRAPH_BOX 0x0D
 #define ITEM_BOTTLE 0x12 // empty
+// The transformation masks, the masks' first four: Deku, Goron, Zora, Fierce Deity.
+#define ITEM_MASK_DEKU 0x32
+#define ITEM_MASK_FIERCE_DEITY 0x35
 #define ITEM_MASK_BUNNY 0x39
 #define ITEM_NONE 0xFF
 #define SLOT_OCARINA 0 // SaveData.items
