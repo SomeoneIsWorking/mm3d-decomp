@@ -350,7 +350,11 @@ is laid out when it is set: a new width or +0x64 written while it is up changes 
 more) sets a text: -1 hides it; otherwise it reads the message and lays it out into the element
 through 0x195FD4, whose glyphs `TextElement_AddGlyph` (0x5FDB70) writes as quads at +0x2FC (count
 +0x300, room +0x304) from the pen at +0x1B8 and +0x1BC; `TextElement_Print` (0x5FE358, the text
-vtable's seventh entry) runs it over a string. The element's +0x1C width does not wrap: the
+vtable's seventh entry) runs it over a string. A quad (`TEXT_GLYPH_SIZE`) holds the glyph's
+record pointer, its cell's width and height (+0x0C, +0x10, from the glyph record's +4 and +6), its
+pen x and y (+0x14, +0x18, floats in the element's units) and the scale it was laid out at
+(+0x1C), the sheet's size, the UVs and the colour index (+0x38), read from the disassembly: the
+laid-out line runs from the first quad's x to the furthest x + width × scale. The element's +0x1C width does not wrap: the
 notebook's descriptions break where their messages break, the same at a width of 180 (pane9). A
 text is made larger or smaller by its pane's scale. A message longer than the room lays out no
 glyph at all: the print stops at the room and sets +0x2F9, and 0x195FD4 then empties the text.
