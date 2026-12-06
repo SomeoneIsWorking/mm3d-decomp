@@ -41,6 +41,7 @@ vaddr,name
 00169e50,UiLayout_FindAnim
 0016a014,LayoutManager_FindId
 0016ebac,func_0016EBAC
+0016fce0,View_Apply
 001707cc,func_001707CC
 00171da0,Scene_UpdateRoomAnims
 00172004,TransitionFade_Draw
