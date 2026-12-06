@@ -542,7 +542,9 @@ typedef struct PlayState {
     /* 0x0148 */ int16_t sceneNum;
     /* 0x014A */ char unk_014A[0xAE];
     /* 0x01F8 */ View view; // the eye is where the frame is drawn from (docs/actors.md)
-    /* 0x0244 */ char unk_0244[0x1C4];
+    /* 0x0244 */ char unk_0244[0x1C0];
+    /* 0x0404 */ int8_t viewUpdateCamera; // set: Play_Draw updates the active camera again, applies the view, clears it (0x15F5A8)
+    /* 0x0405 */ char unk_0405[0x3];
     /* 0x0408 */ Camera mainCamera;
     /* 0x05A0 */ char unk_05A0[0x4C8];
     /* 0x0A68 */ Camera* cameraPtrs[CAMERA_COUNT]; // the main camera first
@@ -1401,6 +1403,9 @@ typedef struct MotionState {
 #define PLAYER_STATE_FLAGS_1 0x11DB0 // u32
 #define PLAYER_STATE1_FIRST_PERSON 0x100000
 #define PLAYER_STATE1_ITEM_AIMED 0x8 // an item is aimed (the bow); clear in the plain look
+#define PLAYER_STATE1_DEAD 0x80 // Player_Update (0x204A04) takes no input while csCtx.state, PLAYER_CS_ACTION, flags1 & 0x20000080 or flags3 (0x11DB8) & 0x80
+#define PLAYER_STATE1_IN_CUTSCENE 0x20000000 // N64's PLAYER_STATE1_20000000: held in a chest's opening or a door
+#define PLAYER_CS_ACTION 0x92C // u8, N64's csAction: an actor or a camera look holds the player while not 0
 #define PLAYER_VIEW_MODE 0x11DF1 // u8, PLAYER_VIEW_* (docs/hud.md "[quote removed]")
 #define PLAYER_VIEW_NONE 0
 #define PLAYER_VIEW_FIRST_PERSON 1
@@ -1427,6 +1432,7 @@ extern uint32_t gUpgradeMasks[UPGRADE_COUNT]; // 0x00626D3C
 extern uint16_t gUpgradeCapacities[UPGRADE_COUNT][UPGRADE_LEVELS]; // 0x00626D60
 extern CommonData gCommonData; // 0x007751D8
 extern PlayState* gPlayState; // 0x00667890
+extern uint8_t gPlayDrawCameraHold; // 0x0068D540: Play_Draw's second camera update runs only while 0 (0x15F5B4); otherwise unidentified
 extern UiScreenContext gUiScreenContext; // 0x0072F5BC
 extern void* gUiScreens[UI_SCREEN_COUNT]; // 0x00656B00
 // The touch screens of the title (PRESS START) and of file select, outside gUiScreens: activeScreen

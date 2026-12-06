@@ -73,3 +73,15 @@ the same turn back moved it by +3642. A turn of 1820 up moved its pitch by +1789
   became 2 and the eye went from z 974 to 569, through the door; from tick 299 the eye moved on
   by 20 to 60 a tick. Link walked against the door stops at 50.6 from it, and the door's prompt
   wants him nearer, so walking alone does not open it.
+
+## Held scenes (z3d-mods' scene skip)
+- `Player_Update` reads no input while `csCtx.state`, `PLAYER_CS_ACTION` (+0x92C),
+  `PLAYER_STATE_FLAGS_1 & 0x20000080` or the byte at +0x11DB8 & 0x80 (0x204A04-0x204A2C).
+- `Play_Draw` updates the active camera once more (0x15F5A8): while `PlayState.viewUpdateCamera`
+  (+0x404) is set and the byte `gPlayDrawCameraHold` (0x68D540) is 0 it calls `Camera_Update`,
+  `View_Apply` (0x16FCE0) on `PlayState.view` and clears the byte, as OoT3D's `Gameplay_Draw`.
+- South Clock Town's chest (0x0006 params 0x5080 at (426, 220, 566), a red rupee, run
+  `p-mchest-watch`): A to the item's text about 200 ticks, `PLAYER_STATE_FLAGS_1` 0x20000C00 from
+  the tick A is pressed. Ticks run without the draw (the scene skip) reach the same text and the
+  same rupees and place, but the item-get camera ends on the other side of Link: part of that
+  camera follows something only the draw updates (not found).
