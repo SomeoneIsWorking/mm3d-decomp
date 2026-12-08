@@ -505,6 +505,26 @@ typedef struct SaveWriter {
 #define SAVE_WRITER_WRITING 2
 // An entrance is scene << 9 | spawn << 4 | layer; a statue's entrance has layer 0.
 #define ENTRANCE_LAYER_MASK 0xF
+#define ENTRANCE_SCENE_SHIFT 9
+#define ENTRANCE_SPAWN_SHIFT 4
+
+// Where an entrance leads: the scene (gSceneTable's index; negative for some, whose absolute
+// value is the scene) and its spawn (docs/save.md "Entrances").
+typedef struct EntranceInfo {
+    /* 0x0 */ int8_t scene;
+    /* 0x1 */ int8_t spawn;
+    /* 0x2 */ uint16_t flags;
+} EntranceInfo; // size = 0x4
+
+// An entrance's scene (entrance >> ENTRANCE_SCENE_SHIFT): its spawns, each a list by layer, and
+// the scene's name (the N64's, "Z2_00KEIKOKU"); an unused one has no spawns and no name.
+typedef struct SceneEntranceTableEntry {
+    /* 0x0 */ int32_t spawnCount;
+    /* 0x4 */ EntranceInfo** spawns;
+    /* 0x8 */ const char* name;
+} SceneEntranceTableEntry; // size = 0xC
+
+#define ENTRANCE_SCENE_COUNT 0x70
 
 // A screen fill faded in or out (docs/frame.md "Fades"), OoT3D's layout.
 typedef struct {
@@ -1177,6 +1197,8 @@ typedef struct SceneTableEntry {
 } SceneTableEntry; // size = 0x70
 
 extern SceneTableEntry gSceneTable[SCENE_TABLE_COUNT]; // 0x0069B340
+// Entrance scenes by entrance >> ENTRANCE_SCENE_SHIFT (docs/save.md "Entrances").
+extern SceneEntranceTableEntry gSceneEntranceTable[ENTRANCE_SCENE_COUNT]; // 0x0069FB44
 
 // SaveData.upgrades: the wallet, 0 holds 99 rupees and 1 holds 200.
 #define UPGRADE_WALLET_SHIFT 12
