@@ -37,6 +37,21 @@ screen asks for is made at the next frame's step. A watch on `nextScreen` and pl
 `buttonsPressed` showed, in one frame, the pad's fill, R's swap from `ItemScreen` (0x5C1328) and
 `Play_Main`'s copy back (z3d-mods run tabs2). The context's `owner` (+4) holds the running game state at +0x16C.
 
+## The place name card
+
+The card naming a place on entry is the  layout, made beside
+ by 0x1357B8 into the message manager (0x1C51D0's object, 0x6B36F8 in
+v1.1): the window at +0x2C, the Telop at +0x30. Its tree is , holding 
+( over , the place's name, and the hidden time telop) and
+ ( over , the 400 by 24 band at y 66). 
+(0x161AAC) steps it with the layout's vtable +0x10 in the screen step, before the game state's main,
+and  (0x17EBD8) queues it on queue 3 by falling into
+ after the window. Watched entering Deku Palace (z3d-mods card-re3,
+card-re4): each tick 0x1CADCC puts the plate group's animated alpha (+0xD0) back to 1, the
+animation (0x1BC150) writes it, 1/16 more a tick, and the calculation (0x17A100) leaves it times its
+parents' in  (+0x134); the name's group slides in by 5 pixels in its  while it
+fades. The draw reads both as the calculation left them.
+
 ## Title and file select
 
 Each screen's draw (its vtable's tenth entry) queues its layouts with `LayoutDrawManager_Draw`
@@ -200,7 +215,7 @@ is 4 it writes the title bar's day and time with `UiTitleBar_SetDay` (0x192AD0) 
 `Play_UiUpdated` (0x161AAC, play). Last, while `topOverlay2Hidden` is set, `overlayTimer` goes down
 by the step until it is 0. The Events list's update (0x5AB08C) reads play's `buttonsPressed`
 (+0x34) ORed with its word at +0x8C. The pad is filled before the screen step, so the screens and
-a hook at `Play_Update`'s entry see the same frame's buttons, the screens first ("[quote removed]");
+a hook at `Play_Update`'s entry see the same frame's buttons, the screens first ("The screen step");
 `Play_Main` keeps play's 0x6C bytes from +0x28 aside around `Play_Draw` and puts them back.
 
 The Events list holds `listCount` items at `listItems` (+0x68), headings among them (0x2040 is
@@ -293,7 +308,7 @@ data, kind, operation, step), which for kind 0 runs operation 0 `ScheduleData_St
   (`ScheduleScreen_CompleteEvent`) and 0x100 done in an earlier cycle (the reset turns 0x10 into
   it). The list (0x5B2D2C) holds the events with bit 0, 1 or 0x80 under three headings, sorted by
   item: 0x2040 "Ongoing Events" (message 0x5202) with the events started (item 0x3000 | event),
-  0x4041 "Rumored Events"[quote removed]"Completed
+  0x4041 "Rumored Events" (0x5203) with those only heard of (0x5000 | event), 0x8042 "Completed
   Events" (0x5204) with those done (0x400 or 0x100: 0x9000 | event). Each item's record at
   `ScheduleScreen` + 0x6C (0x12 bytes: the step count, the step shown, then the steps two bytes
   apart) gives the row's face: the shown step's person.

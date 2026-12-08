@@ -1222,7 +1222,9 @@ typedef struct UiWidget {
     /* 0x088 */ uint32_t activeFlags;
     /* 0x08C */ char unk_08C[0x54];
     /* 0x0E0 */ float world[3][4]; // the widget's screen transform as last drawn; x moves at [0][3]
-    /* 0x110 */ char unk_110[0x2C];
+    /* 0x110 */ char unk_110[0x24];
+    /* 0x134 */ float worldAlpha; // its alpha times its parents', as UiLayout_Calc left it
+    /* 0x138 */ char unk_138[0x4];
 } UiWidget; // size = 0x13C
 
 typedef struct UiLayout {
@@ -1331,6 +1333,9 @@ typedef struct MainScreen {
 #define LAYOUT_DRAW_QUEUE_TOUCH_5 5
 // Graph_DrawTopScreen's draw of queue 1, from its start.
 #define GRAPH_DRAW_TOP_QUEUE_1_CALL 0x2CC
+// LayoutDrawManager_Draw's call of the queue's list add (0x1B89D4, list, layout in r1, order), from
+// its start: every queued layout passes it, MessageMgr_DrawWindow's Telop by falling into it.
+#define LAYOUT_DRAW_MANAGER_LIST_ADD_CALL 0x14
 
 typedef struct LayoutDrawManager {
     /* 0x0000 */ char unk_0000[0x14];
