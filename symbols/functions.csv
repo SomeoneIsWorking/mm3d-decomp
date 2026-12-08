@@ -4,6 +4,7 @@ vaddr,name
 0010677c,Graph_DrawFrame
 0010852c,GyroscopeReader_EnableZeroPlay
 00108538,GyroscopeReader_EnableZeroDrift
+0010fe54,svcSleepThread
 00110a24,Graph_DrawTopScreen
 00114518,GyroscopeReader_Read
 00114644,GyroscopeReader_SetZeroDriftMode
@@ -49,7 +50,9 @@ vaddr,name
 00172004,TransitionFade_Draw
 0017419c,Cutscene_BeginScript
 00174640,Actor_UpdateAll
+00175a00,Object_UpdateEntries
 00175be4,func_00175BE4
+00177b9c,Object_AllLoaded
 00179ae8,func_00179AE8
 0017ebd8,MessageMgr_DrawWindow
 0017ec58,LayoutDrawManager_Draw
