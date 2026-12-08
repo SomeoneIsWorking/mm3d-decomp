@@ -37,6 +37,21 @@ screen asks for is made at the next frame's step. A watch on `nextScreen` and pl
 `buttonsPressed` showed, in one frame, the pad's fill, R's swap from `ItemScreen` (0x5C1328) and
 `Play_Main`'s copy back (z3d-mods run tabs2). The context's `owner` (+4) holds the running game state at +0x16C.
 
+## The place name card
+
+The card naming a place on entry is the  layout, made beside
+ by 0x1357B8 into the message manager (0x1C51D0's object, 0x6B36F8 in
+v1.1): the window at +0x2C, the Telop at +0x30. Its tree is , holding 
+( over , the place's name, and the hidden time telop) and
+ ( over , the 400 by 24 band at y 66). 
+(0x161AAC) steps it with the layout's vtable +0x10 in the screen step, before the game state's main,
+and  (0x17EBD8) queues it on queue 3 by falling into
+ after the window. Watched entering Deku Palace (z3d-mods card-re3,
+card-re4): each tick 0x1CADCC puts the plate group's animated alpha (+0xD0) back to 1, the
+animation (0x1BC150) writes it, 1/16 more a tick, and the calculation (0x17A100) leaves it times its
+parents' in  (+0x134); the name's group slides in by 5 pixels in its  while it
+fades. The draw reads both as the calculation left them.
+
 ## Title and file select
 
 Each screen's draw (its vtable's tenth entry) queues its layouts with `LayoutDrawManager_Draw`
