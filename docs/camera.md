@@ -82,6 +82,26 @@ the same turn back moved it by +3642. A turn of 1820 up moved its pitch by +1789
   `View_Apply` (0x16FCE0) on `PlayState.view` and clears the byte, as OoT3D's `Gameplay_Draw`.
 - South Clock Town's chest (0x0006 params 0x5080 at (426, 220, 566), a red rupee, run
   `p-mchest-watch`): A to the item's text about 200 ticks, `PLAYER_STATE_FLAGS_1` 0x20000C00 from
-  the tick A is pressed. Ticks run without the draw (the scene skip) reach the same text and the
-  same rupees and place, but the item-get camera ends on the other side of Link: part of that
-  camera follows something only the draw updates (not found).
+  the tick A is pressed.
+
+## The cutscene manager (the item-get camera)
+- `Play_Main` (0x14F698) runs `Play_Update` (0x15F644), `Play_Draw` (0x15EB34), then
+  `CutsceneManager_Update` (0x15DD1C, at 0x14F814) and `CutsceneManager_ClearWaiting`
+  (0x15EA10, the waiting list's 16 bytes at 0x79BBA8), the N64 game's order. The manager's state
+  is at 0x687C14 (`csId` first).
+- An actor's camera scene is queued in `Play_Update` and starts only after `CutsceneManager_Update`
+  has picked it: `CutsceneManager_Start` (0x203360) copies the main camera into a sub-camera
+  (memcpy of 0x198 at 0x203508), gives it the scene's setting and makes it the active one
+  (`PlayState.activeCamera` written at 0x203534).
+- A chest's item get is one: two ticks after Link starts his turn from the chest, camera 1 becomes
+  active with setting 18 (the N64 game's `CAM_SET_ITEM0`). The player then steps
+  `shape.rot.y` by 4000 toward `Camera.camDir.y` (+0x150) + 0x8000 of the active camera
+  (0x21D050-0x21D074, `Camera_GetCamDirYaw` 0x22E178), so he turns to face the item camera.
+- Ticks run without `Play_Main`'s steps after the update (z3d-mods' scene skip before the fix)
+  never start the item camera: Link turns to face the main camera, which stands behind him, and
+  the item camera started after them swings round to Link's back. Run with
+  `CutsceneManager_Update` and `CutsceneManager_ClearWaiting` after each tick, the skipped chest
+  ends with the camera and Link's yaw of watching to the 0.1 (run `sk-chest3`: eye
+  (451.4, 284.7, 514.0), `shape.rot.y` 24803 in both).
+- `Play_Main` clears the two words at 0x687C2C first (0x15EA5C); `Play_Draw` sets the second to 1
+  (0x15ECC0), so `Play_Update` always sees 0 there.
