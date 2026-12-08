@@ -31,6 +31,8 @@ vaddr,name
 00151354,UiWidget_SetLayout
 0015bc00,nngxRunCmdlist
 0015caa4,CommonData_Init
+0015dd1c,CutsceneManager_Update
+0015ea10,CutsceneManager_ClearWaiting
 0015eb34,Play_Draw
 0015f644,Play_Update
 00161aac,Play_UiUpdated
@@ -88,6 +90,7 @@ vaddr,name
 001f59c8,Motion_Get
 001feb14,SkelAnime_DrawOpa
 00201060,Inventory_GetSlotItem
+00203360,CutsceneManager_Start
 0020e894,Inventory_ChangeAmmo
 002118c8,Player_ResetLook
 002185c8,Input_CStickNeutral
