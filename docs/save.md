@@ -66,3 +66,21 @@ Not laid out yet; each was set to 0xFF throughout in a fresh file, in South Cloc
   flags are in this range.
 - `SaveData` + 0x11B0, 92 bytes: the Map screen then draws Clock Town's map on the touch screen,
   so the owned-map bits are in this range. The Map of Termina on the top screen stays blank.
+
+## Entrances
+An entrance is `scene << 9 | spawn << 4 | layer` (`ENTRANCE_SCENE_SHIFT`, `ENTRANCE_SPAWN_SHIFT`,
+`ENTRANCE_LAYER_MASK`), and its scene is an index into `gSceneEntranceTable` (0x69FB44, 0x70
+entries of 0xC bytes), not `gSceneTable`. An entry holds its spawn count, a list of
+`EntranceInfo*` by spawn (each an array by layer) and the scene's N64 name; the name pointer
+sits at entry + 8, so Termina Field's entry (0x2A) is the one at 0x69FD3C whose name is
+"Z2_00KEIKOKU". Read from the 1.0-layout code (Project Restoration's `code.bin`):
+- 0x5400 is Termina Field's spawn 0 (`Z2_00KEIKOKU`, scene 0x2D `z2_00keikoku`), 0xD800 South
+  Clock Town's (`Z2_CLOCKTOWER`, scene 0x6F `z2_clocktower`) and 0xD890 its spawn 9, the owl
+  statue (flags 0x4A14).
+- Entries 0x0B to 0x0D, 0x0F, 0x2E and 0x37 are unused: no spawns, no name.
+- `EntranceInfo.scene` is negative for some scenes (Majora's lair -0x0B, Woodfall Temple -0x1B,
+  the four dungeons and the boss rooms among them); its absolute value is the `gSceneTable` index.
+- Entry 0x0E (`SPOT00`, entrance 0x1C00) is the opening's, scene -0x08.
+
+z3d-mods' Debug menu names its warps by these entries and checks each against this table in the
+installed code at install.
