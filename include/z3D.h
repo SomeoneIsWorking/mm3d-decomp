@@ -530,6 +530,19 @@ typedef struct {
     /* 0x234 */ void* draw; // void (*)(void* instance)
 } TransitionContext; // size = 0x238 (at least)
 
+// One loaded object (the N64 game's ObjectEntry): Object_UpdateEntries (0x175A00) makes the id
+// positive once its file read is done (docs/camera.md "Loads inside the scene skip").
+typedef struct ObjectEntry {
+    /* 0x00 */ int16_t id; // negative while its file loads
+    /* 0x02 */ char unk_02[0xAA];
+} ObjectEntry; // size = 0xAC
+
+typedef struct ObjectContext {
+    /* 0x0 */ uint8_t num;
+    /* 0x1 */ char unk_1[0x3];
+    /* 0x4 */ ObjectEntry slots[1]; // num of them
+} ObjectContext; // size = 0xB0 (at least)
+
 typedef struct PlayState {
     /* 0x0000 */ char unk_0000[0x30];
     /* 0x0030 */ uint32_t buttonsHeld; // pad bits; bit 12 passes through from the pad
@@ -560,7 +573,9 @@ typedef struct PlayState {
     /* 0x864A */ uint16_t aButtonDoAction; // DO_ACTION_*: the A button's word (docs/hud.md)
     /* 0x864C */ char unk_864C[0x26];
     /* 0x8672 */ int16_t aButtonAlpha; // PlayActionIcon_Update fades the A button toward it; not run
-    /* 0x8674 */ char unk_8674[0x3BEC];
+    /* 0x8674 */ char unk_8674[0xDC4];
+    /* 0x9438 */ ObjectContext objectCtx;
+    /* 0x94E8 */ char unk_94E8[0x2D78];
     /* 0xC260 */ int8_t roomNum; // the room in play
     /* 0xC261 */ char unk_C261[0x2C8];
     /* 0xC529 */ int8_t transitionTrigger; // 20 requests a scene transition

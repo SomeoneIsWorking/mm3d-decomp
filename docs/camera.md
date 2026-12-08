@@ -105,3 +105,23 @@ the same turn back moved it by +3642. A turn of 1820 up moved its pitch by +1789
   (451.4, 284.7, 514.0), `shape.rot.y` 24803 in both).
 - `Play_Main` clears the two words at 0x687C2C first (0x15EA5C); `Play_Draw` sets the second to 1
   (0x15ECC0), so `Play_Update` always sees 0 there.
+
+## Loads inside the scene skip
+- `PlayState.objectCtx` (+0x9438) is the N64 game's `ObjectContext`: `num` first, then 0xAC-byte
+  entries from +4 whose s16 id is negative while the object's file loads. `Object_UpdateEntries`
+  (0x175A00, called from `Play_Update` at 0x15F87C) makes the id positive once the read job's done
+  byte (+0x18, read at 0x1CDD0C) is set; `Object_IsLoaded` (0x1DF9A8) tests the sign.
+  `Object_AllLoaded` (0x177B9C) counts only entries whose object has a flag (table byte +0x2F bit 0):
+  it passes over a transformation's form.
+- The read finishes only while the game thread sleeps: `Play_Main`'s wait for the scene's objects
+  (0x14F6C8-0x14F77C) loops `Object_UpdateEntries` and `svcSleepThread(0)` (0x10FE54 is the game's
+  `svcSleepThread`).
+- A mask transformation (Deku Mask from a button, South Clock Town): the player's action 0x1EB27C
+  fades out, then sets the player's pending init to 0x1F19E0, which asks for the form's object (340,
+  Deku Link) and re-inits the player once `Object_IsLoaded`; watched, that takes 5 ticks. Ticks run
+  back to back without sleeping never see the object loaded: the scene skip ran its 600 ticks there
+  (run `sk-maskwhy`). Sleeping 1 ms between ticks while any entry is loading, the skip ends with
+  Deku Link free (run `sk-mmask2`).
+- Ikana Castle's floor switch at (-543, 388, -1521) (warp 0x3400): the look at the hole it opens
+  (camera 1, the player's csAction 7) runs as ticks, then a scripted cutscene (the light on the
+  pillar, `csCtx.state` 1 to 3) starts about 77 ticks in; the scene skip stops there.
