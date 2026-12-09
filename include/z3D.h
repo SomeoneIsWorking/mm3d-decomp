@@ -678,6 +678,11 @@ typedef struct EffectSs {
 } EffectSs; // size = 0x7C
 
 #define EFFECT_SS_TYPE_MAX 0x27
+// Dust (the N64 game's EffectSsDust, type 0, update 0x4B5718): the torches' smoke, the steam over
+// Snowhead's path, footstep dust. Its update works out the regs its draw reads each tick.
+#define EFFECT_SS_DUST 0
+#define EFFECT_SS_DUST_ALPHA (3 * 2) // rPrimColorA: up or down 64 a tick
+#define EFFECT_SS_DUST_SCALE (9 * 2) // rScale, a step a tick
 
 // The sentinels of the effects in use (EffectSs_Spawn links a new one before it, at the end;
 // EffectSs_DrawAll draws from its next round to it), of the free records, and of those released
@@ -685,6 +690,15 @@ typedef struct EffectSs {
 extern EffectSs gEffectSsActive; // 0x00796244
 extern EffectSs gEffectSsFree; // 0x007962C0
 extern EffectSs gEffectSsReleased; // 0x0079633C
+
+// The game's clock: the system tick count, set once a tick before the draw (0x120BE4,
+// called from 0x129F7C) and returned by GameClock_Get (0x219D54). The countdowns' update in the HUD's
+// draw (0x1B6E34, docs/frame.md "The countdowns") works out their time from it.
+typedef struct {
+    /* 0x00 */ char unk_00[0x8];
+    /* 0x08 */ uint64_t ticks; // 268111856 a second, about 8937062 a tick
+} GameClock;
+extern GameClock gGameClock; // 0x006B1E40
 
 // CommonData.hudVisibility (docs/ui.md); the names are the N64 game's.
 #define HUD_VISIBILITY_NONE 1
@@ -806,7 +820,7 @@ typedef struct UiScreenContext {
 } UiScreenContext; // size = 0x10 (at least)
 // The owner's running game state: the play state in play, whose input the screens read.
 #define UI_OWNER_GAME_STATE 0x16C
-// Game_Loop's load of activeScreen before the screen's update (docs/ui.md "[quote removed]").
+// Game_Loop's load of activeScreen before the screen's update (docs/ui.md "The screen step").
 #define GAME_LOOP_SCREEN_UPDATE 0x9C8
 
 // The Items and Masks screens (gUiScreens[UI_SCREEN_ITEMS] and [UI_SCREEN_MASKS], docs/items.md).
@@ -1453,7 +1467,7 @@ typedef struct MotionState {
 #define PLAYER_STATE1_DEAD 0x80 // Player_Update (0x204A04) takes no input while csCtx.state, PLAYER_CS_ACTION, flags1 & 0x20000080 or flags3 (0x11DB8) & 0x80
 #define PLAYER_STATE1_IN_CUTSCENE 0x20000000 // N64's PLAYER_STATE1_20000000: held in a chest's opening or a door
 #define PLAYER_CS_ACTION 0x92C // u8, N64's csAction: an actor or a camera look holds the player while not 0
-#define PLAYER_VIEW_MODE 0x11DF1 // u8, PLAYER_VIEW_* (docs/hud.md "[quote removed]")
+#define PLAYER_VIEW_MODE 0x11DF1 // u8, PLAYER_VIEW_* (docs/hud.md "The view icon")
 #define PLAYER_VIEW_NONE 0
 #define PLAYER_VIEW_FIRST_PERSON 1
 #define PLAYER_LOOK_BASE 0x125B8 // s16[3]: focus.rot at the last motion reset
@@ -1500,7 +1514,7 @@ extern OcarinaScreen gOcarinaUiScreen; // 0x006F72F4
 extern ScheduleScreen gScheduleUiScreen; // 0x006F6B3C
 // Where the GPU driver writes its next PICA command (a value, then its header) and the end of the
 // list it writes into; the game's own register writes (0x146C00, the GL state flush at 0x10BB00) go
-// there too (docs/ui.md "[quote removed]").
+// there too (docs/ui.md "Clipping a layout").
 extern uint32_t* gPicaCommandNext; // 0x006A3A88
 extern uint32_t* gPicaCommandEnd; // 0x006A3A8C
 // The game's stylus read (Input_ReadTouch): it calls nn::hid::TouchPanelReader::ReadLatest at

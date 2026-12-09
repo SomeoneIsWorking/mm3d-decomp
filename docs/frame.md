@@ -180,3 +180,25 @@ cutscene, 2026-11-18), per tick:
 - Ikana Canyon's torch by its entrance (entrance 0xA000) sends up smoke puffs as soft sprites:
   about 16 records in use at a time round (-2450, 30 to 140, -216), each rising a little every
   tick, with the fire's own at the base (z3d-mods p-ikana, `chain:0x7962B8,0x74,0x7C`).
+
+## The countdowns
+
+- The HUD's countdowns (an event's timer: the Clock Tower rooftop's, the minigames') are the N64
+  game's timers: seven states at `CommonData` +0x3540 and their times in centiseconds, 64-bit, at
+  +0x3550 (the rooftop's is the fourth, +0x3568, which goes down 3 or 4 a tick). Their update is in
+  the draw: `PlayHud_Draw` (0x195478) calls `PlayHud_DrawTimers` (0x1B6E34) while `PlayHud` +0x1A4
+  is set, which works each running timer's time out from the game's clock (`gGameClock.ticks`,
+  through `GameClock_Get` 0x219D54) and sets the digit widgets from it (`PlayHud` +0x170 on).
+- `gGameClock.ticks` is the system tick count, written once a tick at 0x120BE4 (called from
+  0x129F7C) before the draw, about 8937062 on each tick (a watch from South Clock
+  Town, z3d-mods t-clock). The timer's own value was found by its change between two dumps of
+  `gCommonData` a second and a tick apart (29827, 29727, 29724; z3d-mods t-timer2) and its
+  writer by a write watch (0x1B7BA8, z3d-mods t-timer3).
+- The digits: `PlayHud_DrawTimers` splits the time into digits (0x1C474C, into a static array) and
+  puts each digit into its widget as the frame of the widget's layout animation (0x1B6D20, which
+  calls the frame setter 0x192AE0). With the clock written halfway between two ticks in a replay of
+  the draw the time it works out is halfway too (a write watch on +0x3568 sees 0x7480 on the real
+  draw, 0x7482 in the replay before the next, 0x747D on the next: z3d-mods w-timerwatch), yet the
+  replay's picture shows the digits of one neighbour, so the panes show a frame set before this
+  draw, not the one this draw sets (inferred: where the layout applies its animation frames to
+  the panes was not traced).
