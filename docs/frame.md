@@ -148,3 +148,35 @@ cutscene, 2026-11-18), per tick:
 - Other calls of `AnimPlayer_Update` in the swamp's section: 0x208644 (a frame set first, from
   +0xBF8 of r6, at 0x208638) and 0x21B314 (a loop over three players at +4 of r5, 0xA4 apart),
   three players a tick between them.
+
+## Effects
+
+- Soft sprites (`EffectSs`, include/z3D.h), the N64 game's, in 0x7C-byte records (source
+  `z_effect_soft_sprite.cpp`, whose assert strings at 0x643EAC, 0x643F00 and 0x643F58 lead to
+  `EffectSs_InitInfo` 0x138EC4 and the overlay table's load 0x14EEAC). `EffectSs_InitInfo` takes the
+  table from the play state's arena (`sEffectSsInfo` at 0x795B74: table, search index, count), marks
+  each record free (type 0x27, life -1, priority 0x80) and links it onto the free list's sentinel
+  `gEffectSsFree` (0x7962C0). The lists are circular through `prev` (+0x70) and `next` (+0x74), each
+  round one sentinel record: in use `gEffectSsActive` (0x796244), free, and released
+  `gEffectSsReleased` (0x79633C).
+- `EffectSs_Spawn` (0x22187C; play, type, priority, init params) takes the free list's first
+  record, or the first in use whose priority is above the new one's, and links it at the end of
+  those in use (before the sentinel), then runs the type's init (the type table's +4).
+  `EffectSs_Delete` (0x1D90A8) clears a record and links it onto the free list, or onto the
+  released one while it owns a model (+0x68).
+- `EffectSs_UpdateAll` (0x17581C, called from `Play_Update` at 0x15FA78): the released records let
+  go of their model and go to the free list; then each record in use counts `life` down (deleted
+  below 0), adds `accel` to `velocity` and `velocity` to `pos`, and runs its `update` (+0x24).
+  So a soft sprite moves in the update, and the draw only reads it.
+- `EffectSs_DrawAll` (0x18E110) is called by `Actor_DrawAll` (0x1751F0, from `Play_Draw` at
+  0x15F0AC) after the twelve actor lists and the other effects' draw (0x182F00): it binds the light
+  list (`PlayState` +0xA88), then for each record in use from the sentinel's `next` runs its `draw`
+  (+0x28; play, index); a record whose position is not finite is deleted there. After it,
+  0x18E71C draws the point lights' glows from the same list.
+- The other effects (0x182F00, the N64 game's `Effect_DrawAll`): a context of 3 sparks (0x550
+  bytes each), 25 blures (sword trails, 0x28C), 3 shield particle bursts (0x1E0) and 15 tire marks
+  (0x618), each drawn while its in-use byte (+4 of its slot) is set, through the draw functions
+  of the table its 0x183008 pool word names.
+- Ikana Canyon's torch by its entrance (entrance 0xA000) sends up smoke puffs as soft sprites:
+  about 16 records in use at a time round (-2450, 30 to 140, -216), each rising a little every
+  tick, with the fire's own at the base (z3d-mods p-ikana, `chain:0x7962B8,0x74,0x7C`).
