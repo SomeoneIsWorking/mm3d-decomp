@@ -1362,13 +1362,13 @@ typedef struct MainScreen {
 // Graph_DrawFrame draws 4 and 5, where the title's, file select's and MainScreen's layouts land on
 // the touch screen (docs/ui.md "Title and file select").
 #define LAYOUT_DRAW_QUEUE_TOP_BACK 0
+// Queue 1 is drawn by Graph_DrawTopScreen's LayoutDrawManager_DrawQueue call alone (the other five
+// pass 0, 2 to 5), so a DrawQueue of queue 1 is that draw.
 #define LAYOUT_DRAW_QUEUE_TOP_1 1
 #define LAYOUT_DRAW_QUEUE_TOP_2 2
 #define LAYOUT_DRAW_QUEUE_TOP_3 3
 #define LAYOUT_DRAW_QUEUE_TOUCH_BACK 4
 #define LAYOUT_DRAW_QUEUE_TOUCH_5 5
-// Graph_DrawTopScreen's draw of queue 1, from its start.
-#define GRAPH_DRAW_TOP_QUEUE_1_CALL 0x2CC
 // LayoutDrawManager_Draw's call of the queue's list add (0x1B89D4, list, layout in r1, order), from
 // its start: every queued layout passes it, MessageMgr_DrawWindow's Telop by falling into it.
 #define LAYOUT_DRAW_MANAGER_LIST_ADD_CALL 0x14
