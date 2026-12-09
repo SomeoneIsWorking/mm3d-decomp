@@ -16,7 +16,7 @@ USA 1.0 layout. Structures are in `include/z3D.h`.
   200 above the ground, he reads 185.3 twelve frames later and lands.
 - `Actor.textId` (+0x11A, u16) is the message A opens when the actor is checked or spoken to, with
   the N64 game's ids: South Clock Town's owl statue (actor id 0x1B2, category 7) holds 0xC01, its
-  save prompt. Written to 0x22 before the check, the statue shows "[quote removed]".
+  save prompt. Written to 0x22 before the check, the statue shows "You got the Hero's Bow!".
 
 ## The view
 `PlayState` +0x220 is the eye the frame is drawn from and +0x22C the point it looks at, three
@@ -72,6 +72,6 @@ angles (0x177 * 8 at 0x18FC80), then writes it into each of its two models (+0xA
 queues them (0x20AAA8). Moving the owl statue moves it; nothing in the statue's actor or models
 steps, and holding the vblank counters only changes it by stalling ticks (z3d-mods runs
 mm-rupee-*, mm-rupee-mtx: write watches on the arrow model's matrix stop at 0x18FD0C).
-The angle, `(gameplayFrames * 0x177 << 3) & 0xFFFF` in r0, is moved to s0 at +0x814
-(`TARGET_DRAW_ARROW_TURN_MOVE`), made a float at +0x820 (`TARGET_DRAW_ARROW_TURN_CONVERT`) and
-scaled by the unit in s1 for `Matrix_RotateY` (0x226330).
+The angle, `(gameplayFrames * 0x177 << 3) & 0xFFFF` in r0, is made a float and scaled by the
+unit in s1 (2 pi / 65536) for `Matrix_RotateY` (0x226330), called at +0x828
+(`TARGET_DRAW_ARROW_TURN_CALL`).
