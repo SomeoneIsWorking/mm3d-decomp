@@ -654,6 +654,38 @@ typedef struct {
 // nngx's GSP interrupt dispatcher's lock, which its interrupt thread holds while it runs a callback.
 extern OsCriticalSection gGspInterruptLock; // 0x007C0F50
 
+// A soft sprite effect (docs/frame.md "Effects"), the N64 game's EffectSs in a 0x7C-byte record:
+// dust, splashes, ripples, sparkles. Records sit in one table (sEffectSsInfo, 0x795B74: the table,
+// a search index and the count) and on one of three circular lists through prev and next, each
+// with a sentinel record: those in use, the free ones, and those waiting to release a model.
+typedef struct EffectSs {
+    /* 0x00 */ Vec3f pos;
+    /* 0x0C */ Vec3f velocity; // EffectSs_UpdateAll adds accel to it, then it to pos, each tick
+    /* 0x18 */ Vec3f accel;
+    /* 0x24 */ void* update; // run each tick by EffectSs_UpdateAll, in the update
+    /* 0x28 */ void* draw; // void (*)(PlayState*, int32_t index), run by EffectSs_DrawAll
+    /* 0x2C */ Vec3f vec;
+    /* 0x38 */ char unk_38[0x8];
+    /* 0x40 */ int16_t regs[13]; // the type's own, as the N64 game's rXxx names
+    /* 0x5A */ uint16_t flags;
+    /* 0x5C */ int16_t life; // counted down each tick; -1 free
+    /* 0x5E */ uint8_t priority;
+    /* 0x5F */ uint8_t type; // the N64 game's EffectSsType, EFFECT_SS_TYPE_MAX (0x27) free
+    /* 0x60 */ char unk_60[0x10];
+    /* 0x70 */ struct EffectSs* prev;
+    /* 0x74 */ struct EffectSs* next;
+    /* 0x78 */ int32_t index; // its place in the table
+} EffectSs; // size = 0x7C
+
+#define EFFECT_SS_TYPE_MAX 0x27
+
+// The sentinels of the effects in use (EffectSs_Spawn links a new one before it, at the end;
+// EffectSs_DrawAll draws from its next round to it), of the free records, and of those released
+// in the update whose model is let go in the next.
+extern EffectSs gEffectSsActive; // 0x00796244
+extern EffectSs gEffectSsFree; // 0x007962C0
+extern EffectSs gEffectSsReleased; // 0x0079633C
+
 // CommonData.hudVisibility (docs/ui.md); the names are the N64 game's.
 #define HUD_VISIBILITY_NONE 1
 #define HUD_VISIBILITY_NONE_ALT 2

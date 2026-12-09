@@ -21,10 +21,12 @@ vaddr,name
 0012e2d8,GyroscopeReader_CalculateAxis
 0012e494,GyroscopeReader_ReviseDirection
 00133930,GzfFont_Init
+00138ec4,EffectSs_InitInfo
 0013be78,UiLayout_FindWidget
 001406f4,Texture_Load
 00140b38,Graph_RunBoundCmdlist
 00145244,LayoutFactory_Init
+0014eb5c,EffectSs_ClearAll
 0014eccc,Audio_SetVolumeSetting
 0014f698,Play_Main
 0014fe1c,ScheduleData_Link
@@ -50,6 +52,8 @@ vaddr,name
 00172004,TransitionFade_Draw
 0017419c,Cutscene_BeginScript
 00174640,Actor_UpdateAll
+001751f0,Actor_DrawAll
+0017581c,EffectSs_UpdateAll
 00175a00,Object_UpdateEntries
 00175be4,func_00175BE4
 00177b9c,Object_AllLoaded
@@ -61,6 +65,7 @@ vaddr,name
 001846b4,Cutscene_ProcessCommands
 0018ad44,SaveFile_UpdateWrite
 0018da50,SaveFile_StartWrite
+0018e110,EffectSs_DrawAll
 0018f12c,ScheduleData_Get
 0018f488,Target_Draw
 00192008,AnimPlayer_Play
@@ -87,6 +92,7 @@ vaddr,name
 001d85b8,MessagePrinter_Update
 001d87d0,MessagePrinter_Reset
 001d885c,MessagePrinter_Start
+001d90a8,EffectSs_Delete
 001db048,Inventory_SlotAmmoIndex
 001e13bc,UiWidget_SetVisible
 001ef228,Message_CloseTextbox
@@ -100,6 +106,7 @@ vaddr,name
 00219610,Motion_Update
 0021c5ac,Player_UpdateLook
 0021d440,Inventory_SetAmmo
+0022187c,EffectSs_Spawn
 002232f8,Motion_GetLook
 002240ec,Model_Update
 0022419c,AnimPlayer_Update
