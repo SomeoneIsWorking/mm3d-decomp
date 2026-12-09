@@ -678,6 +678,11 @@ typedef struct EffectSs {
 } EffectSs; // size = 0x7C
 
 #define EFFECT_SS_TYPE_MAX 0x27
+// Dust (the N64 game's EffectSsDust, type 0, update 0x4B5718): the torches' smoke, the steam over
+// Snowhead's path, footstep dust. Its update works out the regs its draw reads each tick.
+#define EFFECT_SS_DUST 0
+#define EFFECT_SS_DUST_ALPHA (3 * 2) // rPrimColorA: up or down 64 a tick
+#define EFFECT_SS_DUST_SCALE (9 * 2) // rScale, a step a tick
 
 // The sentinels of the effects in use (EffectSs_Spawn links a new one before it, at the end;
 // EffectSs_DrawAll draws from its next round to it), of the free records, and of those released
@@ -685,6 +690,15 @@ typedef struct EffectSs {
 extern EffectSs gEffectSsActive; // 0x00796244
 extern EffectSs gEffectSsFree; // 0x007962C0
 extern EffectSs gEffectSsReleased; // 0x0079633C
+
+// The game's clock: the system tick count, set once a tick before the draw (0x120BE4,
+// called from 0x129F7C) and returned by GameClock_Get (0x219D54). The countdowns' update in the HUD's
+// draw (0x1B6E34, docs/frame.md "The countdowns") works out their time from it.
+typedef struct {
+    /* 0x00 */ char unk_00[0x8];
+    /* 0x08 */ uint64_t ticks; // 268111856 a second, about 8937062 a tick
+} GameClock;
+extern GameClock gGameClock; // 0x006B1E40
 
 // CommonData.hudVisibility (docs/ui.md); the names are the N64 game's.
 #define HUD_VISIBILITY_NONE 1
