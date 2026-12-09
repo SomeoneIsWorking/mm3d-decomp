@@ -753,13 +753,6 @@ typedef struct OptionsScreen {
 #define FILE_SELECT_SCREEN_INIT_SLOT 7
 // FileSelectScreen_Update's call of FileSelectScreen_UpdateStart, from its start.
 #define FILE_SELECT_UPDATE_START_CALL 0x580
-// Their draws' calls of LayoutDrawManager_Draw, from each function's start: the title's PRESS START
-// (a tail call), file select's details, title bar, files and dialogs (a tail call).
-#define TITLE_SCREEN_DRAW_PRESS_START_CALL 0x30
-#define FILE_SELECT_DRAW_DETAILS_CALL 0x50
-#define FILE_SELECT_DRAW_TITLE_BAR_CALL 0x70
-#define FILE_SELECT_DRAW_FILES_CALL 0xF8
-#define FILE_SELECT_DRAW_DIALOGS_CALL 0x11C
 
 // PICA registers the game writes itself (gPicaCommandNext): a command is the value, then the
 // header, the register in its low 16 bits and the bytes to write above.
@@ -816,18 +809,11 @@ typedef struct ItemScreen {
     /* 0xC4 */ char unk_C4[0xC];
     /* 0xD0 */ struct UiLayout* cells[]; // 20 on Items, 24 on Masks, queue 5
 } ItemScreen; // size = 0xD0 (at least)
-// The calls of LayoutDrawManager_Draw, from each function's start: ItemScreen_DrawCursor's of the
-// cursors, ItemScreen_DrawBase's of unk_68, unk_70, the column's icons and the held ones, and each
-// screen draw's of its page and its cells.
-#define ITEM_SCREEN_DRAW_CURSOR_CALL 0x48
-#define ITEM_SCREEN_DRAW_BASE_68_CALL 0x48
-#define ITEM_SCREEN_DRAW_BASE_70_CALL 0x68
-#define ITEM_SCREEN_DRAW_BASE_ICON_CALL 0x120
-#define ITEM_SCREEN_DRAW_BASE_HELD_CALL 0x15C
-#define ITEM_SCREEN_DRAW_PAGE_CALL 0x20
-#define ITEM_SCREEN_DRAW_CELL_CALL 0xD8
-#define MASK_SCREEN_DRAW_PAGE_CALL 0x1C
-#define MASK_SCREEN_DRAW_CELL_CALL 0xDC
+// ItemScreen_Draw queues page then cells[0 to 19], MaskScreen_Draw page then cells[0 to 23], each
+// after ItemScreen_DrawBase, which runs ItemScreen_DrawCursor (touchBackground, then cursors[n]
+// while bit n of cursorsShown) and queues titleBar, topDim, unk_68, unk_70, buttonIcons and held.
+#define ITEM_SCREEN_ITEM_CELLS 20
+#define ITEM_SCREEN_MASK_CELLS 24
 // ItemScreen_Update's calls of ItemScreen_StepColumn for Left and Right, from its start.
 #define ITEM_SCREEN_UPDATE_LEFT_CALL 0x170
 #define ITEM_SCREEN_UPDATE_RIGHT_CALL 0x1A8
@@ -846,9 +832,6 @@ typedef struct GearScreen {
     /* 0x134 */ char unk_134[0x62];
     /* 0x196 */ uint8_t cursorShown;
 } GearScreen; // size = 0x197 (at least)
-// GearScreen_Draw's calls of LayoutDrawManager_Draw for page and cursor, from its start.
-#define GEAR_SCREEN_DRAW_PAGE_CALL 0xB4
-#define GEAR_SCREEN_DRAW_CURSOR_CALL 0xD4
 
 // The Map screen (gUiScreens[UI_SCREEN_MAP], docs/ui.md "Map screen"). MapScreen_Draw queues the
 // touch backdrops on 4, page on 5 and info on 2, and draws the maps itself.
@@ -861,9 +844,6 @@ typedef struct MapScreen {
     /* 0x75C */ float loupeX; // the touch point, x clamped to 244
     /* 0x760 */ float loupeY;
 } MapScreen; // size = 0x764 (at least)
-// MapScreen_Draw's calls of LayoutDrawManager_Draw for page and info, from its start.
-#define MAP_SCREEN_DRAW_PAGE_CALL 0x74
-#define MAP_SCREEN_DRAW_INFO_CALL 0xE8
 
 // The Ocarina screen (gUiScreens[UI_SCREEN_OCARINA], docs/ocarina.md). OcarinaScreen_Draw queues
 // touchBackground on 4, then on 5 playLayout on "Play your instrument" (a tail call), or listLayout
@@ -878,11 +858,6 @@ typedef struct OcarinaScreen {
     /* 0x40 */ int32_t playPage; // 1 on "Play your instrument", 0 on the song list
     /* 0x44 */ int32_t songCursor; // the song list's entry, five to a row
 } OcarinaScreen; // size = 0x48 (at least)
-// OcarinaScreen_Draw's calls of LayoutDrawManager_Draw for playLayout, listLayout and cursor, from
-// its start; the first and last are tail calls.
-#define OCARINA_SCREEN_DRAW_PLAY_CALL 0x54
-#define OCARINA_SCREEN_DRAW_LIST_CALL 0x74
-#define OCARINA_SCREEN_DRAW_CURSOR_CALL 0xC0
 
 // The Bombers' Notebook (gUiScreens[UI_SCREEN_SCHEDULE], docs/ui.md "Bombers' Notebook").
 // ScheduleScreen_Draw queues topBackground on 2, touchBackground on 4, runs drawTop and drawTouch,
@@ -1133,9 +1108,8 @@ typedef struct MessagePrinter {
 // The window's message, which MessageWindow_SetText takes.
 #define MESSAGE_WINDOW_TEXT_ID 0x3F4
 
-// MessageMgr_DrawWindow's call of LayoutDrawManager_Draw queueing the window, a layout whose root
-// is the box's middle (200, 195 in play), on queue 3.
-#define MESSAGE_MGR_DRAW_WINDOW_CALL 0x60
+// MessageMgr_DrawWindow queues the window (MESSAGE_MGR_WINDOW), a layout whose root is the box's
+// middle (200, 195 in play), on queue 3, then falls into LayoutDrawManager_Draw with the Telop.
 
 // The message object's ocarina mode word, and its value in free play.
 #define MESSAGE_OCARINA_MODE 0x42C
