@@ -76,8 +76,8 @@ own layouts' roots take them. The game hit-tests the tabs and Return where they 
 switched to Masks on a touch at the tab's new place and back to play on Return's (z3d-mods
 items18 to items21). The item's description is play's message box (`gMessageObject`, a layout
 whose root is the box's middle, 200 by 195), queued by `MessageMgr_DrawWindow` (0x17EBD8) on
-queue 3 at `MESSAGE_MGR_DRAW_WINDOW_CALL`; placed and scaled by its root while the screen is up, it
-drew there, and put back it drew a later message at its own place (items17).
+queue 3 (the message manager's `MESSAGE_MGR_WINDOW`); placed and scaled by its root while the
+screen is up, it drew there, and put back it drew a later message at its own place (items17).
 
 ## Pressing an item button for the player
 `Play_Update` (0x15F644) runs every frame of a play state, a touch screen up or not;
