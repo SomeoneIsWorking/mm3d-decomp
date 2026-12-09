@@ -104,6 +104,7 @@ vaddr,name
 002240ec,Model_Update
 0022419c,AnimPlayer_Update
 00224ef8,Inventory_GetAmmo
+00226330,Matrix_RotateY
 00228e5c,Motion_Reset
 0029b738,BgCheck_Allocate
 002a326c,MainScreen_DrawMinimap
