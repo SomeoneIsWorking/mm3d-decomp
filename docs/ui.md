@@ -445,7 +445,9 @@ with the pad: Left and Right call `ItemScreen_StepColumn` (0x5A1468: the screen,
 step, the first column, the last; it wraps from one end to the other) with the last column
 `buttonColumn`, so one Right past the grid's fifth column puts the cursor on the item buttons'
 column (z3d-mods bcol2: a write watch on `cursorColumn` sees 1 to 5 from it). The other two
-callers of the step pass 5 as the last column.
+callers of the step pass 5 as the last column. Up and Down call `ItemScreen_StepRow` (0x5A0E58, the
+same arguments, rows 0 to 3). After any step `ItemScreen_ShowText` (0x5C0C50: the screen, the
+input) puts the text of the item under the cursor up.
 
 ## Map screen
 

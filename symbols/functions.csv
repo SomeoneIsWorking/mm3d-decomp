@@ -143,6 +143,7 @@ vaddr,name
 0059e5c4,ItemScreen_InitLayouts
 0059ecf8,ItemScreen_FillSlots
 0059f5e0,MaskScreen_Draw
+005a0e58,ItemScreen_StepRow
 005a1468,ItemScreen_StepColumn
 005a15c8,ItemScreen_CountColor
 005a1738,ItemScreen_SlotUsable
@@ -180,6 +181,7 @@ vaddr,name
 005ba0dc,FileSelectScreen_Draw
 005ba3bc,FileSelectScreen_Init
 005bb448,FileSelectScreen_Update
+005c0c50,ItemScreen_ShowText
 005c1328,ItemScreen_Update
 005c215c,ItemScreen_DrawBase
 005ec198,AnimPlayer_Step

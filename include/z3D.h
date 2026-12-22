@@ -885,7 +885,7 @@ typedef struct ItemScreen {
     /* 0x70 */ struct UiLayout* unk_70; // queue 5 while unk_9E is set
     /* 0x74 */ char unk_74[0x2A];
     /* 0x9E */ uint8_t unk_9E;
-    /* 0x9F */ uint8_t state; // 2 while browsing
+    /* 0x9F */ uint8_t state; // ITEM_SCREEN_BROWSING while no item is moved
     /* 0xA0 */ char unk_A0[0x3];
     /* 0xA3 */ uint8_t buttonColumn; // 5 on Items, 6 on Masks
     /* 0xA4 */ char unk_A4[0x10];
@@ -900,6 +900,7 @@ typedef struct ItemScreen {
 // while bit n of cursorsShown) and queues titleBar, topDim, unk_68, unk_70, buttonIcons and held.
 #define ITEM_SCREEN_ITEM_CELLS 20
 #define ITEM_SCREEN_MASK_CELLS 24
+#define ITEM_SCREEN_BROWSING 2
 // ItemScreen_Update's calls of ItemScreen_StepColumn for Left and Right, from its start.
 #define ITEM_SCREEN_UPDATE_LEFT_CALL 0x170
 #define ITEM_SCREEN_UPDATE_RIGHT_CALL 0x1A8
