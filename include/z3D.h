@@ -32,6 +32,7 @@
 #define SLOT_OCARINA 0 // SaveData.items
 #define SLOT_BOW 1
 #define SLOT_BOMB 6
+#define SLOT_DEKU_NUT 9
 #define SLOT_PICTOGRAPH_BOX 13
 #define MASK_SLOTS_FIRST 24
 #define SLOT_MASK_BUNNY 32
@@ -141,6 +142,8 @@ typedef struct SaveData {
 #define QUEST_SONG_COUNT 12
 #define QUEST_SONG_LULLABY_INTRO 24
 #define QUEST_BOMBERS_NOTEBOOK 18
+#define MINIGAME_STATUS_ACTIVE 1
+#define WEEK_EVENT_BOAT_ARCHERY 0x8 // weekEventReg byte, bit 0: B holds the bow (the boat's archery by 2S2H's name)
 #define WEEK_EVENT_REGION_MAPS 0x23 // weekEventReg byte: bit n owns region n's map, the Map screen's loupe (docs/ui.md)
 #define REGION_MAP_COUNT 6
 
@@ -181,7 +184,9 @@ typedef struct CommonData {
     /* 0x0352C */ uint8_t swimInvert; // the Swimming Controls option: 1 inverts up and down
     /* 0x0352D */ uint8_t freeCameraInvert; // the Free Camera option: CAMERA_INVERT_*
     /* 0x0352E */ uint8_t volume; // the Adjust Volume option: VOLUME_*, applied by Audio_SetVolumeSetting
-    /* 0x0352F */ char unk_0352F[0x100ED];
+    /* 0x0352F */ char unk_0352F[0x167];
+    /* 0x03696 */ uint16_t minigameStatus; // MINIGAME_STATUS_*
+    /* 0x03698 */ char unk_03698[0xFF84];
     /* 0x1361C */ int32_t setup; // 1 on the title screen, 0 in play
     /* 0x13620 */ char unk_13620[0x4];
     /* 0x13624 */ int32_t respawnFlag; // n > 0: the next scene load starts from respawn[n - 1], then it is 0
@@ -591,9 +596,17 @@ typedef struct PlayState {
     /* 0x3C00 */ char unk_3C00[0x4420];
     /* 0x8020 */ char msgCtx[0x62A];
     /* 0x864A */ uint16_t aButtonDoAction; // DO_ACTION_*: the A button's word (docs/hud.md)
-    /* 0x864C */ char unk_864C[0x26];
+    /* 0x864C */ char unk_864C[0x8];
+    /* 0x8654 */ uint16_t bButtonDoActionActive; // the B button has a word (docs/hud.md)
+    /* 0x8656 */ int16_t bButtonDoAction; // DO_ACTION_*: the B button's word
+    /* 0x8658 */ char unk_8658[0x2];
+    /* 0x865A */ int16_t unk_865A; // nonzero: B's word and count are not drawn
+    /* 0x865C */ char unk_865C[0x10];
+    /* 0x866C */ uint16_t minigameAmmo; // B's count while CommonData.minigameStatus is active
+    /* 0x866E */ char unk_866E[0x4];
     /* 0x8672 */ int16_t aButtonAlpha; // PlayActionIcon_Update fades the A button toward it; not run
-    /* 0x8674 */ char unk_8674[0xDC4];
+    /* 0x8674 */ int16_t bButtonAlpha; // the B button's
+    /* 0x8676 */ char unk_8676[0xDC2];
     /* 0x9438 */ ObjectContext objectCtx;
     /* 0x94E8 */ char unk_94E8[0x2D78];
     /* 0xC260 */ int8_t roomNum; // the room in play
@@ -601,7 +614,9 @@ typedef struct PlayState {
     /* 0xC529 */ int8_t transitionTrigger; // 20 requests a scene transition
     /* 0xC52A */ char unk_C52A[0x4];
     /* 0xC52E */ int16_t nextEntrance;
-    /* 0xC530 */ char unk_C530[0x32A];
+    /* 0xC530 */ char unk_C530[0x1];
+    /* 0xC531 */ int8_t bButtonAmmoPlusOne; // from 2 on: the B button's count in a minigame, one more than are left
+    /* 0xC532 */ char unk_C532[0x328];
     /* 0xC85A */ uint8_t transitionMode; // Play_Draw draws transitionCtx in 3 and 0xB
     /* 0xC85B */ char unk_C85B[0x5];
     /* 0xC860 */ TransitionContext transitionCtx;
@@ -1463,10 +1478,13 @@ typedef struct MotionState {
 // The player's look in first person and with an aimed item (Player_UpdateLook).
 #define PLAYER_STATE_FLAGS_1 0x11DB0 // u32
 #define PLAYER_STATE1_FIRST_PERSON 0x100000
+#define PLAYER_STATE1_RIDING 0x800000 // by 2S2H's name: B holds the bow
 #define PLAYER_STATE1_ITEM_AIMED 0x8 // an item is aimed (the bow); clear in the plain look
 #define PLAYER_STATE1_DEAD 0x80 // Player_Update (0x204A04) takes no input while csCtx.state, PLAYER_CS_ACTION, flags1 & 0x20000080 or flags3 (0x11DB8) & 0x80
 #define PLAYER_STATE1_IN_CUTSCENE 0x20000000 // N64's PLAYER_STATE1_20000000: held in a chest's opening or a door
 #define PLAYER_CS_ACTION 0x92C // u8, N64's csAction: an actor or a camera look holds the player while not 0
+#define PLAYER_STATE_FLAGS_3 0x11DB8 // u32
+#define PLAYER_STATE3_FLYING_WITH_NUTS 0x1000000 // B shows the Deku Nuts and their count (Deku flight)
 #define PLAYER_VIEW_MODE 0x11DF1 // u8, PLAYER_VIEW_* (docs/hud.md "The view icon")
 #define PLAYER_VIEW_NONE 0
 #define PLAYER_VIEW_FIRST_PERSON 1

@@ -87,6 +87,22 @@ March; 27 Curl, Surface, Swim, Punch, Pound, Hook, Shoot, Snap, Proceed; 36 Dive
 (`DO_ACTION_WORDS` 38). Numbers 27 to 34 go through a second pane of the icon; what 0x30 to
 0x33 draw was not seen.
 
+## The B button
+`PlayBActionIcon_Update` (0x5FA3F8, `PlayHud.bActionIcon`) runs the B button, read from its code:
+- its ring is always drawn at `PlayState.bButtonAlpha`; for "nothing" (`textNum` 10) it is empty;
+- the Deku Nuts with their count, while `unk_865A` is 0, flags3 has 0x1000000 and the nuts are held
+  (`textNum` 53);
+- a word, `bButtonDoAction`, while `bButtonDoActionActive` is set, `unk_865A` is 0 and B's item is
+  a sword (0x4D to 0x4F), the Deku Nut, 0x5C or none. Player code compares the word with 24
+  Explode, 25 Dance and 26 March for the Blast, Kamaro's and Bremen masks (0x219280);
+- else the item on B with a count (`textNum` 54), while the item is one and Link rides
+  (`PLAYER_STATE1_RIDING`), or weekEventReg[8] has bit 0, or `bButtonAmmoPlusOne` is 2 or more, or
+  the item is 0x5C. The count is `minigameAmmo` while `CommonData.minigameStatus` is 1, else
+  `bButtonAmmoPlusOne` - 1, else the item's ammo. No count at `bButtonAmmoPlusOne` 100 with
+  weekEventReg[0x1F] bit 7.
+
+The item's row in `buttonItems` is Link's form, 0 for the human (4).
+
 ## Item icons
 
 `layout/Joker.Main.gar/icon_item_menu00.ctxb` is one 512x512 sheet. Frames 0 to 107 are the item
@@ -162,6 +178,7 @@ for this frame.
 |---|---|---|
 | Top screen: clock, A and B buttons, chat alert | `PlayHud_Draw` (0x195478), called from 0x1707CC with `PlayState` + 0xCCC4; queues the layout while `PlayHud.opacity` > 0 | live: the root widget hidden (below) leaves the top screen without clock or A (mmre-hud7, play_hidden). `opacity` is written back every frame |
 | A button alone | the widget `PlayHud.aActionButton` (+0x180) | live: hidden, the clock stays (mmre-hud5, hideA2) |
+| B button alone | the widget `PlayHud.bActionButton` (+0x184) | the same kind of widget; shown (`flags` 0xF, alpha 1) in three saved states whose frame has the B ring (z3d reports 20261218-211348, -211522, -211714) |
 | Clock alone | `PlayHud.gameTimerGroup` (+0x208, `game_timer_g`) and the final hours' `lastTimerGroup` (+0x204, `last_timer_g`) | live: each of the group's seven children hidden leaves no clock, no day bar and no frame (z3d-mods clk6, all); the group's own flags are written back every frame, so hiding it changes nothing (mmre-hud5, mmre-hud6; clk-083be8c8) |
 | Touch screen's main HUD | `MainScreen_Draw` (0x59B27C, `gUiScreens[1]`'s vtable slot 9) queues the bottom background, `BackGround` and the touch panel | live: the touch panel's root widget hidden leaves the background alone (mmre-hud6, touchRoot; mmre-hud7) |
 
