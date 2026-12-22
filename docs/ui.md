@@ -1,6 +1,6 @@
 # Touch screen UI
 
-The touch screen shows one screen object at a time. `gUiScreens` (0x656B00) holds eight pointers
+The touch screen shows one screen object at a time. `gUiScreens` (0x656B00) holds seventeen pointers
 to them, set once the game has made its UI, and `gUiScreenContext.activeScreen` (0x72F5BC + 8)
 points at the one that is up.
 
@@ -14,6 +14,12 @@ points at the one that is up.
 | 5 | Map: the map itself is on the top screen | live: a touch on Map |
 | 6 | Masks | live: a touch on Masks |
 | 7 | Ocarina: "Play your instrument" | live: a touch on the ocarina button |
+| 8 | Options (`gOptionsUiScreen`) | static |
+| 9 to 11 | an item, a mask or the pictograph chosen for the person talked to | "Choosing for a person" |
+| 12, 13 | file select, the title | static: their objects |
+| 14 | the hour the Song of Double Time skips to | "Choosing the hour" |
+| 15 | `Joker.Main.Play.SubMenu.ReturnToStart` (0x6F7FF0): twenty item icons and the rupees counted down, no input read in its update (0x5BF690) | static |
+| 16 | 0x6F8154, its draw black over queue 2 (0x5BE23C) | static, unidentified |
 
 Outside play `activeScreen` points at screens that are not in the table: `gTitleUiScreen`
 (0x6F7FB4, vtable 0x63A330) from the opening through PRESS START, and `gFileSelectUiScreen`
@@ -178,6 +184,33 @@ Return `btn_return_l` at (0, 202). The icons are the page's own widgets, so they
 `cursor`'s root carries its place in touch pixels (33, 29 on the Pictograph Box). Queued on the top
 screen at 0.86 with Return and Options kept at full size, the game hit-tested Options where it was
 drawn (the Options screen opened) and Return (back to play) (z3d-mods gear4 to gear6).
+
+The cells are `ItemIconButton`s in `GearScreen.cells` (`GEAR_CELL_*`), an `ItemIcon` in each whose
+frame `GearScreen_Init` (0x5A6158) and its fill (0x5A5B58) set, `ITEM_ICON_FRAME_EMPTY` where the
+save has nothing; the heart pieces' has none. `cursorCell` steps by the table at 0x620364 (up, down,
+left, right for each cell). The cursor's description (0x5A52D8) is message 0x1700 + the icon's item
+(`ItemIcon_ItemOf`, 0x6120E4) for the event items, the box and the ocarina, 0x1737 + it for the
+sword, shield, quiver and bomb bag, 0x1793 + the level for the wallet, and 0x1798 on (the remains),
+0x1796 (the notebook), 0x1790 on (pipes, drums, guitar), 0x1751 (the pass) and 0x17AA (the heart
+pieces) for the rest. The screen gives nothing and equips nothing: A does something only on the
+Pictograph Box, whose picture it shows and hides on the top screen (`PictogramLayout`) while
+`QUEST_PICTOGRAPH` is set, and B leaves. All read from the disassembly.
+
+## Choosing for a person
+
+A talk that asks for an item opens one of three screens by writing `nextScreen` (0x2B2DC4, 0x2ABE00
+and 0x2D1968 among others): `gPresentItemUiScreen`, `gPresentMaskUiScreen` or
+`gPresentPhotoUiScreen`. Each waits for the talk's box (`state`), slides its page in on the touch
+screen and then takes the d-pad, A and B; A keeps the choice in `chosen` and goes back to Main, B
+goes back with 0xFF there. The item screen's grid is the Items screen's (`itemGrid`) and its sixth
+column the event items' slots 5, 17, 59 and 58 (0x65694C); an item whose ammo is out is refused.
+The mask screen refuses the transformation masks, the mask worn and the masks given away. Read from
+the disassembly.
+
+## Choosing the hour
+
+`gLapTimeUiScreen` is the Song of Double Time's choice: Left, Right, the stick or a touch steps the
+hour, A takes it, B leaves (0x5B5C58). Read from the disassembly.
 
 ## Bombers' Notebook
 

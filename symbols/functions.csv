@@ -177,13 +177,17 @@ vaddr,name
 005b4cb4,ScheduleData_Load
 005b4e84,ScheduleData_SetAlarm
 005b4efc,ScheduleData_ClearAlarm
+005b587c,LapTimeScreen_Draw
 005b821c,FileSelectScreen_UpdateStart
 005ba0dc,FileSelectScreen_Draw
 005ba3bc,FileSelectScreen_Init
 005bb448,FileSelectScreen_Update
+005bc098,PresentItemScreen_Draw
+005bd290,PresentMaskScreen_Draw
 005c0c50,ItemScreen_ShowText
 005c1328,ItemScreen_Update
 005c215c,ItemScreen_DrawBase
+005c2a7c,PresentPhotoScreen_Draw
 005ec198,AnimPlayer_Step
 005f9d04,PlayActionIcon_Update
 005fdb70,TextElement_AddGlyph
@@ -196,4 +200,5 @@ vaddr,name
 00607584,MessagePrinter_InstantOff
 00607604,MessagePrinter_InstantOn
 006076dc,MessagePrinter_Delay
+006120e4,ItemIcon_ItemOf
 00613c44,Play_ClockStopped

@@ -128,7 +128,9 @@ typedef struct SaveData {
     /* 0x11E8 */ uint32_t scenesVisible[SCENES_VISIBLE_WORDS]; // a scene's map in play and on the Map screen: bit sceneNum % 32 of word sceneNum / 32 (Tingle's maps)
     /* 0x1204 */ char unk_1204[0x44];
     /* 0x1248 */ uint8_t weekEventReg[100]; // flag n is byte n / 8, bit n % 8
-    /* 0x12AC */ char unk_12AC[0x238];
+    /* 0x12AC */ char unk_12AC[0x234];
+    /* 0x14E0 */ int8_t fishingPasses; // -1 before the first
+    /* 0x14E1 */ char unk_14E1[0x3];
     /* 0x14E4 */ ScheduleEventState scheduleEvents[64]; // by ScheduleEvent
     /* 0x17E4 */ char unk_17E4[0xC0];
     /* 0x18A4 */ uint16_t scheduleSteps[122]; // by ScheduleStep: SCHEDULE_STEP_*
@@ -150,6 +152,8 @@ typedef struct SaveData {
 #define QUEST_SONG_FIRST 6
 #define QUEST_SONG_COUNT 12
 #define QUEST_SONG_LULLABY_INTRO 24
+#define QUEST_PICTOGRAPH 25 // a picture is kept in the box
+#define QUEST_HEART_PIECES_SHIFT 28
 #define QUEST_BOMBERS_NOTEBOOK 18
 #define MINIGAME_STATUS_ACTIVE 1
 #define WEEK_EVENT_BOAT_ARCHERY 0x8 // weekEventReg byte, bit 0: B holds the bow (the boat's archery by 2S2H's name)
@@ -754,7 +758,16 @@ extern GameClock gGameClock; // 0x006B1E40
 #define UI_SCREEN_MAP 5
 #define UI_SCREEN_MASKS 6
 #define UI_SCREEN_OCARINA 7
-#define UI_SCREEN_COUNT 8
+#define UI_SCREEN_OPTIONS 8
+#define UI_SCREEN_PRESENT_ITEM 9 // an item chosen for the person talked to
+#define UI_SCREEN_PRESENT_MASK 10
+#define UI_SCREEN_PRESENT_PHOTO 11
+#define UI_SCREEN_FILE_SELECT 12
+#define UI_SCREEN_TITLE 13
+#define UI_SCREEN_LAP_TIME 14 // the Song of Double Time's hour
+#define UI_SCREEN_RETURN_TO_START 15
+#define UI_SCREEN_DROP_SPOT 16
+#define UI_SCREEN_COUNT 17
 
 // A screen's prompts over the touch screen (vtable 0x63CA00): the window, its buttons, and the
 // black that dims the screen behind it (docs/ui.md "Title and file select").
@@ -907,6 +920,22 @@ typedef struct ItemScreen {
 
 // The Gear screen (gUiScreens[UI_SCREEN_GEAR], docs/ui.md "Gear"). GearScreen_Draw queues
 // titleBar and picture on 2, touchBackground on 4, page on 5 and, while cursorShown, cursor on 5.
+#define GEAR_CELL_EVENT_ITEM 0 // four: SLOT 5, 17, 59 and 58
+#define GEAR_CELL_PICTOGRAPH 4
+#define GEAR_CELL_WALLET 5 // no icon at the first wallet
+#define GEAR_CELL_BOMB_BAG 6
+#define GEAR_CELL_QUIVER 7
+#define GEAR_CELL_SWORD 8
+#define GEAR_CELL_SHIELD 9
+#define GEAR_CELL_REMAINS 10 // four: Odolwa, Goht, Gyorg, Twinmold
+#define GEAR_CELL_NOTEBOOK 14
+#define GEAR_CELL_OCARINA 15
+#define GEAR_CELL_DEKU_PIPES 16
+#define GEAR_CELL_GORON_DRUMS 17
+#define GEAR_CELL_ZORA_GUITAR 18
+#define GEAR_CELL_FISHING_PASS 19
+#define GEAR_CELL_HEART_PIECES 20
+#define GEAR_CELL_COUNT 21
 typedef struct GearScreen {
     /* 0x000 */ void* vtable;
     /* 0x004 */ char unk_004[0x8];
@@ -916,9 +945,86 @@ typedef struct GearScreen {
     /* 0x018 */ struct UiLayout* touchBackground;
     /* 0x01C */ char unk_01C[0x114];
     /* 0x130 */ struct UiLayout* cursor; // its root carries its place
-    /* 0x134 */ char unk_134[0x62];
+    /* 0x134 */ struct UiLayout* cells[GEAR_CELL_COUNT]; // ItemIconButtons; the heart pieces' is not one
+    /* 0x188 */ char unk_188[0xC];
+    /* 0x194 */ uint8_t state; // 2 once it takes input
+    /* 0x195 */ uint8_t cursorCell; // GEAR_CELL_*
     /* 0x196 */ uint8_t cursorShown;
-} GearScreen; // size = 0x197 (at least)
+    /* 0x197 */ uint8_t openOnPictograph; // opens with the cursor on the box and its picture shown
+} GearScreen; // size = 0x1A8
+
+// Joker's Pictogram layout, the picture on the top screen: hidden while its player holds `hidden`
+// (0x610FE4); 0x1B6D94 shows it and 0x1B6DD8 hides it.
+typedef struct PictogramLayout {
+    /* 0x000 */ char unk_000[0x170];
+    /* 0x170 */ struct AnimPlayer* transition;
+    /* 0x174 */ void* anims[4]; // shown, hidden, and the two without the slide
+} PictogramLayout; // size = 0x184 (at least)
+
+// The screens a talk opens to have an item, a mask or the pictograph chosen for a person
+// (gUiScreens[UI_SCREEN_PRESENT_*], docs/ui.md "Choosing for a person"). They share ItemScreen's
+// base up to cursorsShown.
+#define PRESENT_ITEM_CELLS 20
+#define PRESENT_ITEM_EXTRAS 4 // the column right of the grid: SLOT 5, 17, 59 and 58
+#define PRESENT_MASK_CELLS 24
+#define PRESENT_CHOOSING 2 // PresentItemScreen.state and PresentMaskScreen.state
+#define PRESENT_PHOTO_CHOOSING 3 // PresentPhotoScreen.state
+typedef struct PresentItemScreen {
+    /* 0x000 */ void* vtable;
+    /* 0x004 */ struct UiLayout* touchBackground; // queue 4
+    /* 0x008 */ struct UiLayout* cursors[2]; // queue 5
+    /* 0x010 */ char unk_010[0x8];
+    /* 0x018 */ int8_t cursorColumn; // 0 to 5, 5 the extras
+    /* 0x019 */ int8_t cursorRow;
+    /* 0x01A */ char unk_01A[0x4];
+    /* 0x01E */ uint8_t chosen; // the slot chosen, 0xFF without one
+    /* 0x01F */ char unk_01F[0x9];
+    /* 0x028 */ struct UiLayout* page; // queue 5
+    /* 0x02C */ char unk_02C[0x20];
+    /* 0x04C */ struct UiLayout* extras[PRESENT_ITEM_EXTRAS]; // ItemIconButtons of the page
+    /* 0x05C */ struct UiLayout* cells[PRESENT_ITEM_CELLS]; // ItemIconButtons, queue 5
+    /* 0x0AC */ char unk_0AC[0x170];
+    /* 0x21C */ uint8_t state; // 0 until the talk's box closes, 1 the page sliding in, 2 choosing
+} PresentItemScreen; // size = 0x21D (at least)
+typedef struct PresentMaskScreen {
+    /* 0x000 */ void* vtable;
+    /* 0x004 */ struct UiLayout* touchBackground;
+    /* 0x008 */ struct UiLayout* cursors[2];
+    /* 0x010 */ char unk_010[0x8];
+    /* 0x018 */ int8_t cursorColumn; // 0 to 5
+    /* 0x019 */ int8_t cursorRow;
+    /* 0x01A */ char unk_01A[0x4];
+    /* 0x01E */ uint8_t chosen; // the mask's place + 0x18, 0xFF without one
+    /* 0x01F */ char unk_01F[0x9];
+    /* 0x028 */ struct UiLayout* page;
+    /* 0x02C */ char unk_02C[0x24];
+    /* 0x050 */ struct UiLayout* cells[PRESENT_MASK_CELLS]; // ItemIconButtons, queue 5
+    /* 0x0B0 */ char unk_0B0[0x1B0];
+    /* 0x260 */ uint8_t state; // as PresentItemScreen's
+} PresentMaskScreen; // size = 0x261 (at least)
+typedef struct PresentPhotoScreen {
+    /* 0x000 */ void* vtable;
+    /* 0x004 */ struct UiLayout* touchBackground;
+    /* 0x008 */ struct UiLayout* cursors[2];
+    /* 0x010 */ char unk_010[0xE];
+    /* 0x01E */ uint8_t chosen; // 0xD once given
+    /* 0x01F */ char unk_01F[0x9];
+    /* 0x028 */ struct UiLayout* page; // the picture and its buttons, queue 5
+    /* 0x02C */ struct UiLayout* backdrop; // queue 4
+    /* 0x030 */ char unk_030[0x18];
+    /* 0x048 */ uint8_t state; // 0 the picture loading, 1 the talk's box, 2 the page, 3 choosing
+} PresentPhotoScreen; // size = 0x49 (at least)
+
+// The Song of Double Time's choice of the hour (gUiScreens[UI_SCREEN_LAP_TIME], docs/ui.md
+// "Choosing the hour").
+typedef struct LapTimeScreen {
+    /* 0x00 */ void* vtable;
+    /* 0x04 */ char unk_04[0x8];
+    /* 0x0C */ struct UiLayout* titleBar; // the top screen's clock, queue 2
+    /* 0x10 */ struct UiLayout* page; // queue 5
+    /* 0x14 */ struct UiLayout* touchBackground; // queue 4
+    /* 0x18 */ uint8_t stepped;
+} LapTimeScreen; // size = 0x19 (at least)
 
 // The Map screen (gUiScreens[UI_SCREEN_MAP], docs/ui.md "Map screen"). MapScreen_Draw queues the
 // touch backdrops on 4, page on 5 and info on 2, and draws the maps itself.
@@ -1378,6 +1484,9 @@ typedef struct MainScreen {
 #define LAYOUT_CREATE_FLAGS 0x30000
 // Joker.Main.Play.ItemIconButton: its Joker.Main.ItemIcon.
 #define ITEM_ICON_BUTTON_ICON 0x1C0
+// Joker.Main.ItemIcon: the frame ItemIcon_SetFrame gave it, 0xB4 for none.
+#define ITEM_ICON_FRAME 0x174
+#define ITEM_ICON_FRAME_EMPTY 0xB4
 // Texture_InitFromCtxb's object: a vtable, the ctxb header and the GPU texture (docs/ui.md "Elements").
 #define TEXTURE_SIZE 0x58
 // A picture element (vtable 0x63CE98): its texture object, offset, size and texture rect (u, v,
@@ -1536,6 +1645,11 @@ extern uint8_t gLayoutManager[]; // 0x007CDC9C
 extern QuadBatch* gMinimapQuads[2]; // 0x006890EC
 extern QuadBatch* gMinimapMarkerQuads; // 0x00728198
 extern uint8_t sItemIconFrames[ITEM_ICON_COUNT]; // 0x006562F0
+extern uint8_t sItemIconItems[]; // 0x006563CB: the item of each frame, 0xDB for none (ItemIcon_ItemOf)
+extern uint8_t gEventItemSlots[4][8]; // 0x0065694C: byte 5 of each is an event item's slot
+#define EVENT_ITEM_COUNT 4
+#define EVENT_ITEM_SLOT 5
+#define EVENT_ITEM_SIZE 8
 extern uint8_t gUpgradeShifts[UPGRADE_COUNT]; // 0x00626C34
 extern uint8_t gItemSlots[]; // 0x00626CDC
 extern uint32_t gUpgradeMasks[UPGRADE_COUNT]; // 0x00626D3C
@@ -1555,6 +1669,12 @@ extern ItemScreen gItemsUiScreen; // 0x006F42D8
 extern ItemScreen gMasksUiScreen; // 0x006F660C
 // gUiScreens[UI_SCREEN_GEAR].
 extern GearScreen gGearUiScreen; // 0x006F4130
+// gUiScreens[UI_SCREEN_PRESENT_ITEM], [UI_SCREEN_PRESENT_MASK] and [UI_SCREEN_PRESENT_PHOTO].
+extern PresentItemScreen gPresentItemUiScreen; // 0x006F7504
+extern PresentMaskScreen gPresentMaskUiScreen; // 0x006F7724
+extern PresentPhotoScreen gPresentPhotoUiScreen; // 0x006F7988
+// gUiScreens[UI_SCREEN_LAP_TIME].
+extern LapTimeScreen gLapTimeUiScreen; // 0x006F7FD4
 // gUiScreens[UI_SCREEN_MAP].
 extern MapScreen gMapUiScreen; // 0x006F45B8
 // gUiScreens[UI_SCREEN_OCARINA].
