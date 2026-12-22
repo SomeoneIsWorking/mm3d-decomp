@@ -101,6 +101,11 @@ March; 27 Curl, Surface, Swim, Punch, Pound, Hook, Shoot, Snap, Proceed; 36 Dive
   `bButtonAmmoPlusOne` - 1, else the item's ammo. No count at `bButtonAmmoPlusOne` 100 with
   weekEventReg[0x1F] bit 7.
 
+`PlayHud_Update` (0x195520) shows the button again every frame by the item on B, so hiding the widget
+`PlayHud.bActionButton` does not hold: with an item there (Deku Link's row) its flags read 0xE after
+each frame and its children still draw. The icon's layout moved down by 1000 (its root's translate
+y, which nothing of the game's was seen to write) stays out of the picture (z3d-mods b1).
+
 The item's row in `buttonItems` is Link's form, 0 for the human (4).
 
 ## Item icons
