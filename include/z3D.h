@@ -464,6 +464,8 @@ typedef struct Camera {
 
 // Camera_Follow's eyeRate: 0.2 in its first update, then CAMERA_FOLLOW_RATE_STEP of the way on to
 // CAMERA_FOLLOW_RATE_MOST after each.
+#define CAM_MODE_DEKU_FLOWER 15
+#define CAM_MODE_FREE 31 // the C-stick's: Camera_Follow
 #define CAMERA_FOLLOW_RATE_STEP 0.2f
 #define CAMERA_FOLLOW_RATE_MOST 0.5f
 // Camera_CheckCollision's (0x2BE010) in and out: the point, then what it hit.
@@ -637,6 +639,9 @@ typedef struct PlayState {
 #define PLAY_MAIN_DRAW_CALL 0x160
 // Graph_DrawFrame's call of the frame end (Graph_FrameEnd, docs/frame.md), from its start.
 #define GRAPH_DRAW_FRAME_END_CALL 0xA04
+// Player_Update's camera mode for flags3 PLAYER_STATE3_DEKU_FLOWER, from its start: the store that
+// puts CAM_MODE_DEKU_FLOWER over the free camera (docs/camera.md "The mode the player asks for").
+#define PLAYER_UPDATE_FLOWER_OVER_FREE 0x273C
 // Target_Draw's turn of the arrow (docs/actors.md "The target arrow"), from its start: its call of
 // Matrix_RotateY with the angle in radians.
 #define TARGET_DRAW_ARROW_TURN_CALL 0x828
@@ -1493,6 +1498,7 @@ typedef struct MotionState {
 #define PLAYER_STATE1_IN_CUTSCENE 0x20000000 // N64's PLAYER_STATE1_20000000: held in a chest's opening or a door
 #define PLAYER_CS_ACTION 0x92C // u8, N64's csAction: an actor or a camera look holds the player while not 0
 #define PLAYER_STATE_FLAGS_3 0x11DB8 // u32
+#define PLAYER_STATE3_DEKU_FLOWER 0x100 // Deku Link on a Deku Flower
 #define PLAYER_STATE3_FLYING_WITH_NUTS 0x1000000 // B shows the Deku Nuts and their count (Deku flight)
 #define PLAYER_VIEW_MODE 0x11DF1 // u8, PLAYER_VIEW_* (docs/hud.md "The view icon")
 #define PLAYER_VIEW_NONE 0

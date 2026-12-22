@@ -21,6 +21,16 @@ Addresses are the USA 1.0 layout (Project Restoration's output).
 - `Camera_Follow` reads the floats at play + 0x80 and + 0x84 as the stick's turn. Read from the
   disassembly only; not checked live.
 
+## The mode the player asks for
+
+`Player_Update` (0x204640), at 0x206BE4 to 0x206FD4, picks the main camera's mode each tick:
+- the free camera (`CAM_MODE_FREE`, 31) once the C-stick leaves neutral, and from then on while the
+  mode is 31 and the Free Camera is on (0x1EE46C);
+- a state's own mode is only the fallback for that, but some states also store theirs over it, and
+  there the stick does nothing: targeting (7, 9, 14), an aimed item (4, 10, 19), and Deku Link on a
+  Deku Flower (flags3 0x100, mode 15, the store at 0x206D7C). In setting 50 mode 15 runs camera
+  function 7 (0x4928F8). Read in a saved state on a flower ledge: flags3 0x100, mode 15.
+
 ## How Camera_Follow places the eye
 
 - Each update it measures eyeNext from at with `OLib_Vec3fDiffToVecGeo` (0x1BF070), adds the
