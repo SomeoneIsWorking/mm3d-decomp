@@ -79,6 +79,8 @@ vaddr,name
 001b4ee8,Save_Checksum
 001b6e34,PlayHud_DrawTimers
 001b8bdc,MessageSet_Parse
+001bb320,PauseBackground_Start
+001bdf28,PauseBackground_IsReady
 001bf070,OLib_Vec3fDiffToVecGeo
 001c0dc4,ScheduleData_ResetCycle
 001c0ed0,ScheduleData_StepFailed

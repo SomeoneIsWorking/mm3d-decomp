@@ -43,6 +43,15 @@ screen asks for is made at the next frame's step. A watch on `nextScreen` and pl
 `buttonsPressed` showed, in one frame, the pad's fill, R's swap from `ItemScreen` (0x5C1328) and
 `Play_Main`'s copy back (z3d-mods run tabs2). The context's `owner` (+4) holds the running game state at +0x16C.
 
+A next screen is first prepared (0x10FC94, each frame before that step): its prepare (+0x10) runs
+once, and the byte at +0x10 of the context is what its ready check (+0x18) returns. Items' and
+Masks' prepare (0x5C26E8) starts play's still background (`PauseBackground_Start`, 0x1BB320, play +
+0x11010) unless Items or Masks is up already, and their check (0x5C269C) waits for the halfword at
++0x186 of the block at `*0x66889C` to be 8 (`PauseBackground_IsReady`, 0x1BDF28). With Masks entered
+from the Gear screen, which the game itself never does, that check never passed for Items: the
+change stayed pending and the active screen took no more changes (z3d-mods runs mm-stuck and
+mm-watch, a watch on the byte).
+
 ## The place name card
 
 The card naming a place on entry is the  layout, made beside

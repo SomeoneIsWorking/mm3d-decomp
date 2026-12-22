@@ -650,6 +650,10 @@ typedef struct PlayState {
     /* 0xCAAC */ TransitionFade transitionFadeFlash; // drawn by TransitionFade_Draw after the transition
 } PlayState;
 
+// Play's still picture behind the Items and Masks screens (docs/ui.md "The screen step"), which
+// PauseBackground_Start and PauseBackground_IsReady take.
+#define PLAY_PAUSE_BACKGROUND 0x11010
+
 // Play_Main's call of Play_Draw (docs/frame.md), from the function's start.
 #define PLAY_MAIN_DRAW_CALL 0x160
 // Graph_DrawFrame's call of the frame end (Graph_FrameEnd, docs/frame.md), from its start.
