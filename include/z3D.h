@@ -443,7 +443,8 @@ struct PlayState;
 // A camera (docs/camera.md). Camera_Follow reads the eye back from eyeNext every update, so a turn
 // of eyeNext around at is kept.
 typedef struct Camera {
-    /* 0x000 */ char unk_000[0x14];
+    /* 0x000 */ char unk_000[0x10];
+    /* 0x010 */ float eyeRate; // Camera_Follow: the share of the way to eyeNext eye goes in x and z an update, half of it in y
     /* 0x014 */ int16_t yawRate; // Camera_Follow: the C-stick's turn this update, eased
     /* 0x016 */ int16_t pitchRate;
     /* 0x018 */ char unk_018[0x38];
@@ -460,6 +461,14 @@ typedef struct Camera {
     /* 0x172 */ int16_t animState; // the camera function's step
     /* 0x174 */ char unk_174[0x24];
 } Camera; // size = 0x198
+
+// Camera_Follow's eyeRate: 0.2 in its first update, then CAMERA_FOLLOW_RATE_STEP of the way on to
+// CAMERA_FOLLOW_RATE_MOST after each.
+#define CAMERA_FOLLOW_RATE_STEP 0.2f
+#define CAMERA_FOLLOW_RATE_MOST 0.5f
+// Camera_CheckCollision's (0x2BE010) in and out: the point, then what it hit.
+#define CAMERA_COLLISION_SIZE 0x28
+#define CAMERA_COLLISION_RADIUS 14.8f // Camera_Follow's
 
 // Indices into sCameraFunctions (0x667D38), in the N64 order.
 #define CAM_FUNC_SPEC9 70 // Camera_Special9 (0x470818), the room door camera

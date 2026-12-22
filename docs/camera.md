@@ -26,6 +26,14 @@ Addresses are the USA 1.0 layout (Project Restoration's output).
 - Each update it measures eyeNext from at with `OLib_Vec3fDiffToVecGeo` (0x1BF070), adds the
   stick's turn, and writes eyeNext back with `OLib_AddVecGeoToVec3f` (0x1B049C). It then derives
   eye from eyeNext through its own distance limits and collision.
+- eye is eased, not set: `Camera_CheckCollision` (0x2BE010: camera, at, the point in and out, 0, the
+  radius in s0) stops eyeNext at a wall, then `Camera_LerpVec3f` (0x26ED40: target, current, the
+  share in x and z in s0, in y in s1, the least step in s2) moves eye `eyeRate` (+0x10) of the way
+  there, half that in y. `eyeRate` is 0.2 in the first update after another camera function ran and
+  goes 0.2 of the way to 0.5 after each. So a turn put into eyeNext alone shows a fifth to a half
+  each tick, and goes on after the stick or the mouse stops (z3d issue 0073).
+- eyeNext's pitch is kept between -5461 and 6371 binary angles, and between -10922 and 14563 while
+  one of the player's flags1 bits tested at 0x46FDD4 is set.
 - `VecGeo` is { float r; s16 pitch; s16 yaw }. Pitch is the elevation, so positive puts the eye
   above at.
 - So a turn written into eyeNext around at before `Camera_Follow` runs is kept, and the camera
