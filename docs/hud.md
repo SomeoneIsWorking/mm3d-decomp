@@ -166,6 +166,22 @@ Their art is the eye and the camera of `Joker.Main.Play.gar/hud_patrs00_action_t
 room and 1 after ZL (Project Restoration's View), and z3d's HUD draws the eye, then the camera
 (mmview, mmview2). `gPictographOn` read 0 there; the pictograph view was not entered.
 
+## Tatl's call
+
+`Interface_SetTatlCall(play, call)` (0x21F758) writes `PlayState.tatlCalling` (+0x8658), read from
+its code: `TATL_CALL_WORDS`, `TATL_CALL_TARGET` and `TATL_CALL_HINT` only while it is 0, and 44
+clears it. The player's update of the action's word calls it (0x219040 to 0x2190E0): cleared while
+she has nothing to say, a hint for the messages 0x276 and 0x5205, the target's while the message is
+0 and an actor is targeted, else her own words.
+
+`PlayHud_Update` (0x195520) plays the prompt's three animations by it on the widget
+`PlayHud.chatAlert`: a D-pad with its right arm red, the fairy and "Tatl". The fairy is the
+animation's frame: 0 for a target, 1 for a hint, 2 for her words, the blue, yellow and red cells of
+`hud_patrs00_action_text.ctxb` (88, 114 and 140, 0; 25x26).
+
+The player's talk handler (0x22A9F0 to 0x22AB04) answers it on `PAD_RIGHT` in the pad's pressed
+word, and on no other button: D-pad Right.
+
 ## What draws the game's HUD
 
 Layouts are trees of widgets (`UiLayout`, `UiWidget`; the layout matches Project Restoration's

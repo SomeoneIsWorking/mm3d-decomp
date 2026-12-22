@@ -30,8 +30,8 @@ vaddr,name
 0014eccc,Audio_SetVolumeSetting
 0014f698,Play_Main
 0014fe1c,ScheduleData_Link
-001513b8,UiLayout_FindPlayer
 00151354,UiWidget_SetLayout
+001513b8,UiLayout_FindPlayer
 0015bc00,nngxRunCmdlist
 0015caa4,CommonData_Init
 0015dd1c,CutsceneManager_Update
@@ -69,10 +69,11 @@ vaddr,name
 0018f12c,ScheduleData_Get
 0018f488,Target_Draw
 00192008,AnimPlayer_Play
-00192ae0,AnimPlayer_SetFrame
 00192ad0,UiTitleBar_SetDay
+00192ae0,AnimPlayer_SetFrame
 00194ca8,AnimPlayerList_Update
 00195478,PlayHud_Draw
+00195520,PlayHud_Update
 001963c8,Message_DispatchControlCode
 001b049c,OLib_AddVecGeoToVec3f
 001b4ee8,Save_Checksum
@@ -109,6 +110,7 @@ vaddr,name
 00219d54,GameClock_Get
 0021c5ac,Player_UpdateLook
 0021d440,Inventory_SetAmmo
+0021f758,Interface_SetTatlCall
 0022187c,EffectSs_Spawn
 002232f8,Motion_GetLook
 002240ec,Model_Update
@@ -141,8 +143,8 @@ vaddr,name
 0059e5c4,ItemScreen_InitLayouts
 0059ecf8,ItemScreen_FillSlots
 0059f5e0,MaskScreen_Draw
-005a15c8,ItemScreen_CountColor
 005a1468,ItemScreen_StepColumn
+005a15c8,ItemScreen_CountColor
 005a1738,ItemScreen_SlotUsable
 005a19d8,ItemScreen_DrawCursor
 005a31bc,OptionsScreen_Draw

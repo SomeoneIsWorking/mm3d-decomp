@@ -46,6 +46,9 @@
 // The 3DS HID pad's B, Start (the notebook's back and close, docs/ui.md).
 #define PAD_B 0x2
 #define PAD_SELECT 0x4
+// Tatl's answer, and Project Restoration's View (docs/hud.md).
+#define PAD_RIGHT 0x10
+#define PAD_ZL 0x4000
 #define PAD_START 0x8
 #define PAD_R 0x100
 #define PAD_L 0x200
@@ -60,7 +63,13 @@
 // gTouchButtonsHeld and gTouchButtonsPressed: the main touch screen's item buttons.
 #define TOUCH_BUTTON_I 0x1
 #define TOUCH_BUTTON_II 0x2
+#define TOUCH_BUTTON_PICTOGRAPH 0x4 // the main touch screen's corner: View, the pictograph box or Return
 #define TOUCH_BUTTON_OCARINA 0x8
+// PlayState.tatlCalling (docs/hud.md "Tatl's call").
+#define TATL_CALL_NONE 0
+#define TATL_CALL_WORDS 0x2A // she has words of her own: the red fairy
+#define TATL_CALL_TARGET 0x2B // she knows the target: the blue one
+#define TATL_CALL_HINT 0x34 // messages 0x276 and 0x5205: the yellow one
 #define PLAYER_FORM_HUMAN 4
 #define SCENES_VISIBLE_WORDS 7
 
@@ -610,7 +619,7 @@ typedef struct PlayState {
     /* 0x864C */ char unk_864C[0x8];
     /* 0x8654 */ uint16_t bButtonDoActionActive; // the B button has a word (docs/hud.md)
     /* 0x8656 */ int16_t bButtonDoAction; // DO_ACTION_*: the B button's word
-    /* 0x8658 */ char unk_8658[0x2];
+    /* 0x8658 */ int16_t tatlCalling; // TATL_CALL_*: her prompt is up (docs/hud.md "Tatl's call")
     /* 0x865A */ int16_t unk_865A; // nonzero: B's word and count are not drawn
     /* 0x865C */ char unk_865C[0x10];
     /* 0x866C */ uint16_t minigameAmmo; // B's count while CommonData.minigameStatus is active
