@@ -30,7 +30,9 @@ One degree of yaw of the 3DS is 2.1 degrees of view, one degree of pitch 1.46 (`
 
 All of:
 - `gCommonData.motionOff` (+0x3520) is 0. Written 1 live, the same input leaves the view still.
-- `Player_UpdateLook`'s last argument is 0.
+- `Player_UpdateLook`'s last argument is 0. The caller at 0x1F2C5C passes 1 while `stateFlags1` has
+  any of 0x20000020; the others always pass 0. With 0x20 written in the plain look the circle pad
+  turns nothing either: the player takes no input then.
 - Player +0x129BC bit 0. It is set, with a reset, on the first frame where bit 1 is set, or
   `stateFlags1` (+0x11DB0) has 0x1000000, or the action function (+0x140) is 0x221AD8. In the
   plain first-person view (ZL under Project Restoration, `stateFlags1` 0x100000) the word reads 3.
@@ -112,6 +114,20 @@ What tells an aimed item from the plain look is `stateFlags1`: 0x100000 in the p
 0x100008 with the bow aimed, drawn and after the arrow has left (z3d-mods run `pol-flags-mm`,
 South Clock Town; `PLAYER_STATE1_ITEM_AIMED`). The bow fires when its button is let go; R does
 not fire it.
+
+## The aimed item's pitch
+
+While an item is aimed the upper body leans with the look: `PLAYER_UPPER_LIMB_ROT` (0x23B1A4) takes `focus.rot.x` in the
+player's update, and his draw's limb callback adds it to the skeleton's upper body, so the item in
+hand stays still on the screen. A draw between two ticks must blend this turn with the view's, or
+the item shakes against the view (the app's run `aim2-before`: 2.9 pixels to and fro at 800 wide
+for a pitch of 0.6 degrees a tick in OoT3D, 1.7 to 2.0 in MM3D; yaw is steady, as the whole actor
+turns with it). The head's turn (`PLAYER_HEAD_LIMB_ROT`) is read the same way.
+
+## When the reader has read
+
+`GYRO_READER_HISTORY_INDEX` (+0x8AC) moves only in `ReadLocal`, by one a sample, so a change of it
+says that the game has just taken its samples. A tick holds three samples or four.
 
 ## Seen in the running game
 

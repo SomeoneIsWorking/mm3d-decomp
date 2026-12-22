@@ -324,8 +324,10 @@ typedef struct ActorShape {
 } ActorShape; // size = 0x6 (at least)
 
 // The start of every actor (docs/actors.md); the names are the N64 game's.
+#define ACTOR_PLAYER 0 // Actor.id
+
 typedef struct Actor {
-    /* 0x000 */ int16_t id; // 0 is the player
+    /* 0x000 */ int16_t id; // ACTOR_PLAYER, or the actor's own
     /* 0x002 */ uint8_t category; // ACTORCAT_*
     /* 0x003 */ int8_t room;
     /* 0x004 */ uint32_t flags;
@@ -1497,6 +1499,7 @@ typedef struct MotionState {
 #define GYRO_READER_DRIFT_RADIUS 0x85C // float: samples this near the newest are averaged with it; negative, none is
 #define GYRO_READER_SCALE 0x888 // double[3]: the HID sample times this, rounded, is the reader's raw unit
 #define GYRO_READER_DRIFT_BIAS 0x8A0 // float[3], raw units
+#define GYRO_READER_HISTORY_INDEX 0x8AC // u32: the next of its 256 kept samples; ReadLocal moves it by what it read
 
 // The player's look in first person and with an aimed item (Player_UpdateLook).
 #define PLAYER_STATE_FLAGS_1 0x11DB0 // u32
@@ -1512,6 +1515,9 @@ typedef struct MotionState {
 #define PLAYER_VIEW_MODE 0x11DF1 // u8, PLAYER_VIEW_* (docs/hud.md "The view icon")
 #define PLAYER_VIEW_NONE 0
 #define PLAYER_VIEW_FIRST_PERSON 1
+// The turns the player's draw adds to his skeleton's head and upper body (its limb callbacks).
+#define PLAYER_HEAD_LIMB_ROT 0x11E06 // s16[3]
+#define PLAYER_UPPER_LIMB_ROT 0x11E0C // s16[3]: x carries focus.rot.x while an item is aimed (0x23B1A4)
 #define PLAYER_LOOK_BASE 0x125B8 // s16[3]: focus.rot at the last motion reset
 #define PLAYER_LOOK_FLAGS 0x129BC // u32, PLAYER_LOOK_*
 #define PLAYER_LOOK_GYRO 0x1 // the gyroscope sets focus.rot; stays set after the look ends
