@@ -1302,7 +1302,9 @@ typedef struct MessagePrinter {
 #define MESSAGE_MGR_WINDOW 0x2C
 #define MESSAGE_MGR_SET 0x38
 #define MESSAGE_MGR_TEXT_ID 0x70
-// The window's message, which MessageWindow_SetText takes.
+// The window's state, 0 while it is closed, and its message, which MessageWindow_SetText takes. The
+// message and the text state (+0x364) are not set until the window first opens (0x1CCFE4).
+#define MESSAGE_WINDOW_STATE 0x3DC
 #define MESSAGE_WINDOW_TEXT_ID 0x3F4
 
 // MessageMgr_DrawWindow queues the window (MESSAGE_MGR_WINDOW), a layout whose root is the box's
