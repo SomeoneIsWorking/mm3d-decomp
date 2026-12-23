@@ -1052,7 +1052,8 @@ typedef struct MapScreen {
     /* 0x004 */ char unk_004[0x14];
     /* 0x018 */ struct UiLayout* page; // a MapPageLayout: the loupe or the arrows, A's button, the place name, Return
     /* 0x01C */ struct UiLayout* info; // a MapInfoLayout: the top screen's place name and X's prompt
-    /* 0x020 */ char unk_020[0x73C];
+    /* 0x020 */ struct UiLayout* titleBar; // the top screen's, on layout queue 2
+    /* 0x024 */ char unk_024[0x738];
     /* 0x75C */ float loupeX; // the touch point, x clamped to 244
     /* 0x760 */ float loupeY;
     /* 0x764 */ char unk_764[0x2A];

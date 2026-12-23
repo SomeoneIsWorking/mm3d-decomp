@@ -504,7 +504,7 @@ region's map there is no loupe and X does nothing (`gap-zm1`).
 
 `MapScreen_Draw` (0x596C20, `gMapUiScreen` 0x6F45B8) queues the touch backdrops (+0x10, +0x14) on
 queue 4, `page` (+0x18) on 5 and `info` (+0x1C: the top screen's place name and X's prompt,
-`disp_text_detail` and `disp_text_whole` at (300, 220)) on 2, and draws both maps itself. `page`
+`disp_text_detail` and `disp_text_whole` at (300, 220)) and `titleBar` (+0x20) on 2, and draws both maps itself. `page`
 holds the loupe `cursor_loupe_g`, drawn at the touch point (`loupeX`, `loupeY`, x clamped to 244),
 the panning arrows `icon_touch_direct`, the dungeon items `item_set_base_g` down the left, the
 floor slider, the place name `btn_place_name_g` (64 to 260 by 200 to 240), A's two buttons

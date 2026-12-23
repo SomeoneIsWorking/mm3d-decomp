@@ -146,7 +146,11 @@ state's +0x13D is 4, and it calls `Minimap_Draw` (0x36DEBC). That fills the quad
 `gMinimapQuads[0]`, `[1]` (the room's layers) and `gMinimapMarkerQuads` (the player's arrow and
 the markers) with screen-space quads and queues them on `gLayoutDrawManager`'s
 `LAYOUT_DRAW_QUEUE_TOUCH`; the frame draws each queue in ascending priority (which queue draws on
-which screen: docs/ui.md "Title and file select", where layouts in queue 4 draw on the touch screen). A batch moved to
+which screen: docs/ui.md "Title and file select", where layouts in queue 4 draw on the touch
+screen). `Graph_DrawTopScreen` (0x110A24) draws the quad queues 0 to 5 among the layout queues: 0
+and 1 around layout queue 0, 2 and 3 before layout queue 1, 4 between layout queues 1 and 2, and 5
+between layout queues 2 and 3. The minimap's batches moved to quad queue 5 did not show, over a
+layout in queue 2; in queue 4 they show over one in queue 1 (z3d-mods mm-rooms). A batch moved to
 `LAYOUT_DRAW_QUEUE_TOP` after the call, its positions and sizes rescaled, draws on the top screen
 A quad's extent is its four `corners` times `sizes[i]`, turned by the first three floats of each
 row of `rotations[i]`, plus `positions[i]` (z3d-mods `patch/mm3d/minimap.cpp` fits the rooms' extent to a box; live: South Clock Town, Termina Field and Woodfall Temple, mmmap3, mmmap7).
