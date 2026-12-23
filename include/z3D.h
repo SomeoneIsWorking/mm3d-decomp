@@ -1030,17 +1030,35 @@ typedef struct LapTimeScreen {
     /* 0x18 */ uint8_t stepped;
 } LapTimeScreen; // size = 0x19 (at least)
 
+// MapScreen.page beyond its widgets: the local map's floors, 0 or 1 where there is nothing to choose.
+typedef struct MapPageLayout {
+    /* 0x000 */ char unk_000[0x2C1];
+    /* 0x2C1 */ uint8_t floorState; // 2 while the floor slider is used
+    /* 0x2C2 */ char unk_2C2[0xE];
+    /* 0x2D0 */ int32_t floorCount;
+} MapPageLayout; // size = 0x2D4 (at least)
+
+// MapScreen.info beyond its widgets.
+typedef struct MapInfoLayout {
+    /* 0x000 */ char unk_000[0x170];
+    /* 0x170 */ uint8_t region; // a region is shown, X zooms out; 0: the whole of Termina
+    /* 0x171 */ uint8_t zoomShown; // X zooms: the region's map is owned
+} MapInfoLayout; // size = 0x172 (at least)
+
 // The Map screen (gUiScreens[UI_SCREEN_MAP], docs/ui.md "Map screen"). MapScreen_Draw queues the
 // touch backdrops on 4, page on 5 and info on 2, and draws the maps itself.
 typedef struct MapScreen {
     /* 0x000 */ void* vtable;
     /* 0x004 */ char unk_004[0x14];
-    /* 0x018 */ struct UiLayout* page; // the loupe or the arrows, A's button, the place name, Return
-    /* 0x01C */ struct UiLayout* info; // the top screen's place name and X's prompt
+    /* 0x018 */ struct UiLayout* page; // a MapPageLayout: the loupe or the arrows, A's button, the place name, Return
+    /* 0x01C */ struct UiLayout* info; // a MapInfoLayout: the top screen's place name and X's prompt
     /* 0x020 */ char unk_020[0x73C];
     /* 0x75C */ float loupeX; // the touch point, x clamped to 244
     /* 0x760 */ float loupeY;
-} MapScreen; // size = 0x764 (at least)
+    /* 0x764 */ char unk_764[0x2A];
+    /* 0x78E */ uint8_t soaring; // 1 while the Song of Soaring's choice is up, 0 on the ordinary map
+    /* 0x78F */ uint8_t soarAsked; // 1 while it asks "Soar to ...?"
+} MapScreen; // size = 0x79A (at least)
 
 // The Ocarina screen (gUiScreens[UI_SCREEN_OCARINA], docs/ocarina.md). OcarinaScreen_Draw queues
 // touchBackground on 4, then on 5 playLayout on "Play your instrument" (a tail call), or listLayout

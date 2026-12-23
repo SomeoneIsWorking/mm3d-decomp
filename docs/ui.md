@@ -515,6 +515,32 @@ on the loupe. Queued on the top screen with A's buttons moved 80 to the right an
 loupe followed the touch, A's button switched the mode, a drag panned and Return went back to play
 (z3d-mods map5 to map8).
 
+What A's mode is for: 0x1B2C48 writes the mode (0x7781D8 + 0x523: 3 the loupe, 1 the arrows) and
+0x594400, on A, puts the point under the loupe (0x4EC57C, from the local map's scale +0x24 or +0x20
+and its place +0x2C) into the local map's view (0x510EEC, on the object `*0x6890F4`). So the loupe
+chooses the part of the touch screen's local map that A shows larger, the arrows or a drag then move
+that view, and A goes back to the whole. The map of Termina on the top screen takes no part: over
+it, with both on one screen, the loupe and the arrows move nothing (z3d-mods mm-amode in South Clock
+Town, mm-wood in Woodfall Temple: the frames differ in the cursor and the local map's own size and
+picture alone). In a place of several floors (`page` +0x2D0 above 1) Up and Down step the floor
+shown (0x5F1180, 0x5F1094). `info` +0x170 is 0 with the whole of Termina up and 1 in a region
+(0x5F339C shows `disp_text_detail` or `disp_text_whole` by it) and +0x171 whether X zooms at all
+(0x5F3698). While the page is up the y of the buttons' groups and of `btn_place_name_g` and
+the x of `slide_gauge_g` go back to the game's each frame, by an animation it seems; the x of the
+first and the children's places of all stay as set (z3d-mods mm-map).
+
+The Song of Soaring opens the same screen to choose an owl statue: 0x1D7B70 sets `soaring` (+0x78E)
+as the song ends and 0x59A54C clears it. `soarAsked` (+0x78F) is set as a statue is picked
+(0x595120) and the message window asks "Soar to ...?". Read live: 0 and 0 on the ordinary map, 1
+and 0 while choosing, 1 and 1 at the question (z3d-mods mm-peek). While `soaring`, `page` shows its
+group `disp_wing_g`: the instructions, their text in `e_wing_message_g` and their box in
+`message_window00`, over the map while the page is drawn on the top screen and still up during the
+question (`in_wing_song_anim` shows the two groups each frame, so only hiding their children lasts), and `btn_decide_g` (Confirm, at the touch screen's
+right edge) in place of the loupe's and the arrows' buttons (z3d-mods mm-soar). `info` shows
+`disp_warp_select` (+0x18C, by 0x5F36E8: "Select", at the bottom left). `info`'s `blackboard_g` (+0x190,
+in by 0x5F3668 and out by 0x5F3680) only gives the colour of the quad that dims the ordinary map.
+The screen's +0x20 is its title bar, queued on 2.
+
 ## HUD visibility
 
 `gCommonData.hudVisibility` (+0x1374C) says how much of the HUD shows, with the N64 game's
