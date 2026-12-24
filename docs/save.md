@@ -67,6 +67,20 @@ Not laid out yet; each was set to 0xFF throughout in a fresh file, in South Cloc
 - `SaveData` + 0x11B0, 92 bytes: the Map screen then draws Clock Town's map on the touch screen,
   so the owned-map bits are in this range. The Map of Termina on the top screen stays blank.
 
+## Scene layers
+`Play_Init` (0x12A7D4) reads them before it loads the scene (from 0x12AC18): `nextCutsceneIndex`
+(`gCommonData` + 0x369E), unless it is 0xFFEF, becomes `SaveData.cutsceneIndex` (+ 0x14) and is 0xFFEF
+again; then, with `setup` 0 or 1 and a `cutsceneIndex` below 0xFFF0, `sceneLayer` (+ 0x13620) is 0 or what
+0x1EACD8 made it, else it is the index's low four bits plus one and the index is 0. The scene's entry is
+`entrance + sceneLayer`. Seen live (z3d-mods run mmcs): 0xFFF7 and a transition to 0x5400 play the ending in
+Termina Field on layer 8, the moon breaking, then "Dawn of A New Day" and 0xFFF6's layer 7.
+
+`SaveData.doubleDefense` (+ 0x140): the Great Fairy's update sets it to 1 (0x26DF70) beside its cases for
+`magicAcquired` and `doubleMagicAcquired`.
+
+The inventory's slots by item are the byte table at 0x626CDC (item 0 to 0x4C), the N64's `gItemSlots`: the
+masks' run from 24 (the Postman's Hat) to 47 (the Fierce Deity's), the bottles share 48.
+
 ## Entrances
 An entrance is `scene << 9 | spawn << 4 | layer` (`ENTRANCE_SCENE_SHIFT`, `ENTRANCE_SPAWN_SHIFT`,
 `ENTRANCE_LAYER_MASK`), and its scene is an index into `gSceneEntranceTable` (0x69FB44, 0x70

@@ -25,17 +25,71 @@
 #define ITEM_PICTOGRAPH_BOX 0x0D
 #define ITEM_BOTTLE 0x12 // empty
 // The transformation masks, the masks' first four: Deku, Goron, Zora, Fierce Deity.
+#define ITEM_LENS 0x0E
+#define ITEM_HOOKSHOT 0x0F
+#define ITEM_GREAT_FAIRY_SWORD 0x10
 #define ITEM_MASK_DEKU 0x32
+#define ITEM_MASK_GORON 0x33
+#define ITEM_MASK_ZORA 0x34
 #define ITEM_MASK_FIERCE_DEITY 0x35
+#define ITEM_MASK_TRUTH 0x36
+#define ITEM_MASK_KAFEI 0x37
+#define ITEM_MASK_ALL_NIGHT 0x38
 #define ITEM_MASK_BUNNY 0x39
+#define ITEM_MASK_KEATON 0x3A
+#define ITEM_MASK_GARO 0x3B
+#define ITEM_MASK_ROMANI 0x3C
+#define ITEM_MASK_CIRCUS_LEADER 0x3D
+#define ITEM_MASK_POSTMAN 0x3E
+#define ITEM_MASK_COUPLE 0x3F
+#define ITEM_MASK_GREAT_FAIRY 0x40
+#define ITEM_MASK_GIBDO 0x41
+#define ITEM_MASK_DON_GERO 0x42
+#define ITEM_MASK_KAMARO 0x43
+#define ITEM_MASK_CAPTAIN 0x44
+#define ITEM_MASK_STONE 0x45
+#define ITEM_MASK_BREMEN 0x46
+#define ITEM_MASK_BLAST 0x47
+#define ITEM_MASK_SCENTS 0x48
+#define ITEM_MASK_GIANT 0x49
 #define ITEM_NONE 0xFF
 #define SLOT_OCARINA 0 // SaveData.items
 #define SLOT_BOW 1
+#define SLOT_ARROW_FIRE 2
+#define SLOT_ARROW_ICE 3
+#define SLOT_ARROW_LIGHT 4
 #define SLOT_BOMB 6
 #define SLOT_DEKU_NUT 9
+#define SLOT_POWDER_KEG 12
 #define SLOT_PICTOGRAPH_BOX 13
+#define SLOT_LENS 14
+#define SLOT_HOOKSHOT 15
+#define SLOT_GREAT_FAIRY_SWORD 16
 #define MASK_SLOTS_FIRST 24
+#define SLOT_MASK_POSTMAN 24
+#define SLOT_MASK_ALL_NIGHT 25
+#define SLOT_MASK_BLAST 26
+#define SLOT_MASK_STONE 27
+#define SLOT_MASK_GREAT_FAIRY 28
+#define SLOT_MASK_DEKU 29
+#define SLOT_MASK_KEATON 30
+#define SLOT_MASK_BREMEN 31
 #define SLOT_MASK_BUNNY 32
+#define SLOT_MASK_DON_GERO 33
+#define SLOT_MASK_SCENTS 34
+#define SLOT_MASK_GORON 35
+#define SLOT_MASK_ROMANI 36
+#define SLOT_MASK_CIRCUS_LEADER 37
+#define SLOT_MASK_KAFEI 38
+#define SLOT_MASK_COUPLE 39
+#define SLOT_MASK_TRUTH 40
+#define SLOT_MASK_ZORA 41
+#define SLOT_MASK_KAMARO 42
+#define SLOT_MASK_GIBDO 43
+#define SLOT_MASK_GARO 44
+#define SLOT_MASK_CAPTAIN 45
+#define SLOT_MASK_GIANT 46
+#define SLOT_MASK_FIERCE_DEITY 47
 #define BOTTLE_SLOTS_FIRST 48
 #define INVENTORY_SLOTS 55 // items, masks, then seven bottles (docs/items.md)
 // PlayState.buttonsHeld: the HID module's debug bit, which no 3DS button sets.
@@ -78,7 +132,7 @@
 typedef struct EquipmentData {
     /* 0x00 */ uint8_t buttonItems[4][5]; // item on each button; row 0 is Link's in human form
     /* 0x14 */ uint8_t buttonSlots[4][5]; // the inventory slot each item came from
-    /* 0x28 */ uint16_t swordShield;
+    /* 0x28 */ uint16_t swordShield; // EQUIPPED_SWORD_* | EQUIPPED_SHIELD_*
 } EquipmentData; // size = 0x2A
 
 // SaveData.scheduleEvents: an event's state in the notebook (docs/ui.md "The notebook's data").
@@ -102,7 +156,7 @@ typedef struct SaveData {
     /* 0x0005 */ char unk_0005[0x7];
     /* 0x000C */ int32_t day;
     /* 0x0010 */ int32_t totalDay;
-    /* 0x0014 */ char unk_0014[0x4];
+    /* 0x0014 */ int32_t cutsceneIndex; // Play_Init takes nextCutsceneIndex; 0xFFF0 and up picks the scene layer, then it is 0
     /* 0x0018 */ uint16_t time; // 0x4000 is 6:00, 0xC000 is 18:00
     /* 0x001A */ char unk_001A[0x4];
     /* 0x001E */ uint8_t playerForm; // PLAYER_FORM_*
@@ -115,7 +169,8 @@ typedef struct SaveData {
     /* 0x013A */ char unk_013A[0x4];
     /* 0x013E */ uint8_t magicAcquired; // the meter is drawn
     /* 0x013F */ uint8_t doubleMagicAcquired; // the meter is twice as long
-    /* 0x0140 */ char unk_0140[0xA];
+    /* 0x0140 */ uint8_t doubleDefense; // the Great Fairy of Great Bay's (0x26DF70)
+    /* 0x0141 */ char unk_0141[0x9];
     /* 0x014A */ EquipmentData equipment;
     /* 0x0174 */ uint8_t items[24]; // by slot; the mask slots follow
     /* 0x018C */ uint8_t masks[24];
@@ -147,16 +202,38 @@ typedef struct SaveData {
 
 // The final hours: from midnight of the last day, SaveData.day, until the moon falls at dawn.
 #define FINAL_DAY 3
+#define CUTSCENE_NONE 0xFFEF
+#define CUTSCENE_MOON_BROKEN 0xFFF7 // into Termina Field once Majora is beaten: the ending
+#define SCENE_LAYER_MOON_BROKEN 8
+#define ENTRANCE_TERMINA_FIELD 0x5400
 #define CLOCK_TIME_DAWN 0x4000
 
 // SaveData.questItems: the songs, in the song table's order from the Sonata of Awakening; the
 // Song of Time is the seventh. The Goron Lullaby's intro has its own bit.
+#define QUEST_REMAINS_ODOLWA 0
+#define QUEST_REMAINS_GOHT 1
+#define QUEST_REMAINS_GYORG 2
+#define QUEST_REMAINS_TWINMOLD 3
 #define QUEST_SONG_FIRST 6
+#define QUEST_SONG_SONATA 6
+#define QUEST_SONG_GORON_LULLABY 7
+#define QUEST_SONG_NEW_WAVE 8
+#define QUEST_SONG_ELEGY 9
+#define QUEST_SONG_OATH 10
+#define QUEST_SONG_TIME 12
+#define QUEST_SONG_HEALING 13
+#define QUEST_SONG_EPONA 14
+#define QUEST_SONG_SOARING 15
+#define QUEST_SONG_STORMS 16
 #define QUEST_SONG_COUNT 12
 #define QUEST_SONG_LULLABY_INTRO 24
 #define QUEST_PICTOGRAPH 25 // a picture is kept in the box
 #define QUEST_HEART_PIECES_SHIFT 28
 #define QUEST_BOMBERS_NOTEBOOK 18
+#define EQUIPPED_SWORD_MASK 0xF
+#define EQUIPPED_SWORD_GILDED 0x3
+#define EQUIPPED_SHIELD_MASK 0xF0
+#define EQUIPPED_SHIELD_MIRROR 0x2 // shifted down by 4
 #define MINIGAME_STATUS_ACTIVE 1
 #define WEEK_EVENT_BOAT_ARCHERY 0x8 // weekEventReg byte, bit 0: B holds the bow (the boat's archery by 2S2H's name)
 #define WEEK_EVENT_REGION_MAPS 0x23 // weekEventReg byte: bit n owns region n's map, the Map screen's loupe (docs/ui.md)
@@ -201,9 +278,11 @@ typedef struct CommonData {
     /* 0x0352E */ uint8_t volume; // the Adjust Volume option: VOLUME_*, applied by Audio_SetVolumeSetting
     /* 0x0352F */ char unk_0352F[0x167];
     /* 0x03696 */ uint16_t minigameStatus; // MINIGAME_STATUS_*
-    /* 0x03698 */ char unk_03698[0xFF84];
+    /* 0x03698 */ char unk_03698[0x6];
+    /* 0x0369E */ uint16_t nextCutsceneIndex; // the next scene's SaveData.cutsceneIndex; CUTSCENE_NONE leaves it (docs/save.md "Scene layers")
+    /* 0x036A0 */ char unk_036A0[0xFF7C];
     /* 0x1361C */ int32_t setup; // 1 on the title screen, 0 in play
-    /* 0x13620 */ char unk_13620[0x4];
+    /* 0x13620 */ int32_t sceneLayer; // added to the entrance: 0 in ordinary play (docs/save.md "Scene layers")
     /* 0x13624 */ int32_t respawnFlag; // n > 0: the next scene load starts from respawn[n - 1], then it is 0
     /* 0x13628 */ RespawnData respawn[RESPAWN_COUNT];
     /* 0x13728 */ char unk_13728[0x18];
@@ -1409,6 +1488,7 @@ extern SceneEntranceTableEntry gSceneEntranceTable[ENTRANCE_SCENE_COUNT]; // 0x0
 #define DUNGEON_INDEX_SNOWHEAD_TEMPLE 1
 #define DUNGEON_INDEX_GREAT_BAY_TEMPLE 2
 #define DUNGEON_INDEX_STONE_TOWER_TEMPLE 3
+#define SCENE_TERMINA_FIELD 0x2D
 #define SCENE_WOODFALL_TEMPLE 0x1B
 #define SCENE_SNOWHEAD_TEMPLE 0x21
 #define SCENE_GREAT_BAY_TEMPLE 0x49
