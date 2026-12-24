@@ -70,6 +70,8 @@
 #define TATL_CALL_WORDS 0x2A // she has words of her own: the red fairy
 #define TATL_CALL_TARGET 0x2B // she knows the target: the blue one
 #define TATL_CALL_HINT 0x34 // messages 0x276 and 0x5205: the yellow one
+#define PLAYER_FORM_ZORA 2
+#define PLAYER_FORM_DEKU 3
 #define PLAYER_FORM_HUMAN 4
 #define SCENES_VISIBLE_WORDS 7
 
