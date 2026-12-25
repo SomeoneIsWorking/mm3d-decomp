@@ -191,6 +191,7 @@ vaddr,name
 005c215c,ItemScreen_DrawBase
 005c2a7c,PresentPhotoScreen_Draw
 005ec198,AnimPlayer_Step
+005f7dc8,OcarinaListLayout_Close
 005f9d04,PlayActionIcon_Update
 005fdb70,TextElement_AddGlyph
 005fe358,TextElement_Print

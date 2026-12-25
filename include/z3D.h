@@ -1152,7 +1152,9 @@ typedef struct OcarinaScreen {
     /* 0x14 */ struct UiLayout* listLayout; // the staff, the songs, the instrument's button, Cancel
     /* 0x18 */ struct UiLayout* cursor; // on the song under it, its root carries its place
     /* 0x1C */ char unk_1C[0x24];
-    /* 0x40 */ int32_t playPage; // 1 on "Play your instrument", 0 on the song list
+    /* 0x40 */ uint8_t playPage; // 1 on "Play your instrument", 0 on the song list
+    /* 0x41 */ uint8_t turning; // the page's closing or the next one's opening animation runs
+    /* 0x42 */ char unk_42[0x2];
     /* 0x44 */ int32_t songCursor; // the song list's entry, five to a row
 } OcarinaScreen; // size = 0x48 (at least)
 

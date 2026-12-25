@@ -10,6 +10,10 @@ your instrument" and 0 on the song list; `songCursor` (+0x44) is the list's entr
 row (live, run ctl-mm4: 5 after a move down, 6 after a move right, the Goron Lullaby). A touch on
 the staff button (290, 215) opens the list; B closes the ocarina from either page.
 
+`playPage` is a byte and `turning` (+0x41) the one after it. To turn from the list the game sets
+`turning` and calls `OcarinaListLayout_Close` (0x5F7DC8) on `listLayout`; the page changes when that
+animation ends (read).
+
 `OcarinaScreen_Update` (0x5A7B90) keeps the screen up only while play's halfword at +0x8366 is
 neither 0 nor 4 and the ocarina's state (0x60647C) reports it out; otherwise it writes the screen
 at +0x3C, the one it came from, into `nextScreen`. So the screen asked for from a pause screen
