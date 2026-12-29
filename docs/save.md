@@ -35,6 +35,12 @@ went through (0xD890 at South Clock Town's owl statue, 0x5400 in Termina Field f
   erase), fed by 0x5923B0.
 - `SaveFile_Load` (0x346AB0) reads the file back over `gCommonData` and picks the entrance.
 
+- `FileSelect_LoadGame` (0x48C730, called with file select's game state from 0x5BB740 and
+  0x5BBA90) puts the state's `fileNum` in the common data, runs `SaveFile_Load` with its
+  `saveWriter` (only the buffer is used, and the read is done on return), sets `Play_Init` as the
+  next state, `running` 0, and clears the timers and the HUD's state. It does not look whether the
+  file exists.
+
 `SaveFile_StartWrite` has no other direct caller in the image.
 
 ## Live (USA 1.0 layout under Project Restoration)

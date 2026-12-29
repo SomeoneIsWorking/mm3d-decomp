@@ -684,15 +684,29 @@ typedef struct ObjectContext {
     /* 0x4 */ ObjectEntry slots[1]; // num of them
 } ObjectContext; // size = 0xB0 (at least)
 
+// File select's own game state, as far as FileSelect_LoadGame reads it. The beginning is every
+// game state's (PlayState's).
+typedef struct FileSelectState {
+    /* 0x000 */ char unk_000[0x358];
+    /* 0x358 */ SaveWriter saveWriter;
+    /* 0x36C */ char unk_36C[0x5C];
+    /* 0x3C8 */ int16_t fileNum; // the save<n>.bin to load
+    /* 0x3CA */ char unk_3CA[0x2];
+} FileSelectState; // size = 0x3CC (at least)
+
 typedef struct PlayState {
     /* 0x0000 */ char unk_0000[0x30];
     /* 0x0030 */ uint32_t buttonsHeld; // pad bits; bit 12 passes through from the pad
     /* 0x0034 */ uint32_t buttonsPressed; // pressed this frame; bit 3 is Start
     /* 0x0038 */ char unk_0038[0x54];
     /* 0x008C */ uint32_t buttonsPressed2; // the notebook's list reads it ORed with buttonsPressed (docs/ui.md)
-    /* 0x0090 */ char unk_0090[0xA8];
+    /* 0x0090 */ char unk_0090[0x7C];
+    /* 0x010C */ void* nextInit; // the game state that follows once running is 0, and its size
+    /* 0x0110 */ uint32_t nextSize;
+    /* 0x0114 */ char unk_0114[0x24];
     /* 0x0138 */ uint32_t frames; // the game state's ticks (counted by 0x10676C), from 0 again in a new scene
-    /* 0x013C */ char unk_013C[0xC];
+    /* 0x013C */ uint8_t running; // 0 ends this game state
+    /* 0x013D */ char unk_013D[0xB];
     /* 0x0148 */ int16_t sceneNum;
     /* 0x014A */ char unk_014A[0xAE];
     /* 0x01F8 */ View view; // the eye is where the frame is drawn from (docs/actors.md)

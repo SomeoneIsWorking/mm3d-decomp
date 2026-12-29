@@ -186,6 +186,7 @@ vaddr,name
 0046fad4,Camera_Follow
 00470818,Camera_Special9
 0048abd0,Scene_CommandCollisionHeader
+0048c730,FileSelect_LoadGame
 00495278,BgF40Block_Update
 0049dad0,HintStone_Update
 004affe0,Pictograph_IsOn
