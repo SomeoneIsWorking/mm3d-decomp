@@ -75,3 +75,49 @@ mm-rupee-*, mm-rupee-mtx: write watches on the arrow model's matrix stop at 0x18
 The angle, `(gameplayFrames * 0x177 << 3) & 0xFFFF` in r0, is made a float and scaled by the
 unit in s1 (2 pi / 65536) for `Matrix_RotateY` (0x226330), called at +0x828
 (`TARGET_DRAW_ARROW_TURN_CALL`).
+
+## Bosses
+Read from the disassembly beside the N64 game's own source; the health and the timers were not watched
+live unless a line says so. The offsets are in `include/z3D.h`.
+
+- Odolwa: `Boss01_Init` (0x34902C), health 15. `Boss01_Guard` (0x2A4748) is his guard: it lasts as long as he is
+  attacked, and a hit is taken on the shield while +0x35B is not 0.
+- Goht: `BossHakugin_Init` (0x44EE70), health 20.
+- Gyorg: `Boss03_Init` (0x34B9B0), health 18, and `Boss03_Update` (0x292360). `Boss03_Intro` (0x25436C),
+  `Boss03_SecondPhaseScene` (0x276D60), `Boss03_MineScene` (0x2A8E60) and `Boss03_Death` (0x539428) are his scenes,
+  `Boss03_StunnedAtSurface` (0x2802C8) his stun, `Boss03_LeapBack` (0x553328) the leap from the platform,
+  `Boss03_PlayerSwallowed` (0x557900) and `Boss03_StartRoaming` (0x309EDC) what they are called.
+  `Boss03_CheckHits` (0x2A04B8) also runs in the stun's scene, so a hit there changes his action with the
+  scene's camera still up; `Boss03_EndCamera` (0x46F40C) takes it down.
+- Twinmold: three `Boss_02` actors, Red, Blue and the battle's handler. `Boss02_WaitObjects` (0x34B050) waits
+  for the object of its slot, which was looked up once at the init; `Boss02_IntroScene` (0x263410) is the
+  handler's and waits in its first state for Link to land; `Boss02_Step` (0x28AC0C) counts the hits to a stun
+  at +0x9100 and starts them again whenever the worm burrows. `gBoss02Values` + 0x120 is the most
+  one stun takes.
+- The eyeballs this game gave Odolwa, Goht and Gyorg are meshes of their own models, `BOSS*_MESH_*`.
+  `Model_HideMesh` (0x21AC24) and `Model_ShowMesh` (0x21AC14) take the model of the actor's `SkelAnime` and a mesh's id.
+
+## Other actors read
+- `EnBombers_PickHint` (0x30A10C) gives a Bomber something to tell, and with it `EnBombers_Idle` (0x56DD04) makes him
+  run up to Link.
+- `HintStone_Update` (0x49DAD0) and `HintStone_Idle` (0x58CF5C): a Sheikah stone with news shines and calls.
+- `EnArrow_HitWater` (0x3185A8) makes an ice floe only in some scenes. `EnSeaIcepoint_Draw` (0x4E5E4C) draws the
+  sparkles where an arrow may.
+- `BgF40Block_Update` (0x495278): Stone Tower's blocks go out at 20 units a tick and back at 40.
+- `ObjWarpstone_ClosedIdle` (0x58D8D4) opens an owl statue only through its prompt;
+  `ObjWarpstone_BeginOpening` (0x30E86C) is what both ways would end in.
+- `ObjRaillift_WaitForPlayer` (0x3113C8) holds the Deku Flower platforms until Link stands on them;
+  `ObjRaillift_Move` (0x58F1F4) is the N64 game's only action.
+- `EnBsb_Chase` (0x304F0C): Captain Keeta walks at 7/3 where the N64 game has 3.5.
+- `EnDoor_Idle` (0x589BC0) does nothing in the Swordsman's School (scene 0x54) while `weekEventReg[82]` has bit 3,
+  which a training sets, so Link cannot leave during one.
+
+## Link
+- `Player_SetAction` (0x1D30F8) takes the play state, Link, the new action and its flags. It turns the sword's
+  state off when it takes him out of `Player_ActionShield` (0x21BC50); the N64 game does not.
+- `Player_NockArrow` (0x226C00) puts an arrow on the string by his held item's action (9 plain, 10 fire,
+  11 ice, 12 light). For the last three it takes magic, and does nothing while magic is being taken.
+- `Player_ActionElegy` (0x1E9FB8) counts to 15, makes the statue, and stands until 135 or a button.
+- `Player_ActionGoronRoll` (0x1F7708), `Player_ActionFastSwim` (0x1FF918), `Player_TryFastSwim` (0x220EA0) and
+  `Player_AutoJump` (0x1F3DD4) are what their N64 names say. `Player_StepGetItem` (0x231038) plays the fanfare of the
+  item he holds up.

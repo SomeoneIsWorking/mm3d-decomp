@@ -15,7 +15,7 @@ Addresses are the USA 1.0 layout (Project Restoration's output).
 
 - Standing or walking with the C-stick neutral, the player's camera runs the default follow
   function at 0x447FE8.
-- `Input_CStickNeutral` (0x2185C8) takes play + 0x14 and tests the two floats at its +0x58 and
+- `Input_CStickNeutral` (0x2185C8) takes play + 0x28 and tests the two floats at its +0x58 and
   +0x5C. When it returns false, the player's camera switches to mode 0x1F, whose function is
   `Camera_Follow` (0x46FAD4).
 - `Camera_Follow` reads the floats at play + 0x80 and + 0x84 as the stick's turn. Read from the
@@ -143,3 +143,6 @@ the same turn back moved it by +3642. A turn of 1820 up moved its pitch by +1789
 - Ikana Castle's floor switch at (-543, 388, -1521) (warp 0x3400): the look at the hole it opens
   (camera 1, the player's csAction 7) runs as ticks, then a scripted cutscene (the light on the
   pillar, `csCtx.state` 1 to 3) starts about 77 ticks in; the scene skip stops there.
+- The Ocarina's view is a scene Link's own action starts: its id is the signed byte at the player's
+  +0x11DCE (`PLAYER_CS_ID`), and `CutsceneManager_Stop` (0x20EA14, takes the id) ends it. The game's
+  camera then follows Link again while he goes on playing (watched on 1.1).

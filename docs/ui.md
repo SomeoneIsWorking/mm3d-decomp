@@ -557,3 +557,8 @@ What each value fades and the layouts behind the HUD: docs/hud.md.
 Touch targets on the main screen, in its 320x240 pixels (read from frames and pressed live):
 View around (27, 25), Gear (30, 121), the ocarina button (25, 212), Masks (95, 228), Map
 (160, 228), Items around (230, 228).
+
+## The sound's output
+`gSoundSystem` + 3 is mono, stereo or surround. nnsnd's start reads it from the console's settings
+(config block 0x70001); the game then sets surround with `Sound_SetOutputMode` (0x1404C8), its only call, so the
+console's setting is lost.

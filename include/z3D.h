@@ -103,6 +103,7 @@
 // Tatl's answer, and Project Restoration's View (docs/hud.md).
 #define PAD_RIGHT 0x10
 #define PAD_ZL 0x4000
+#define PAD_ZR 0x8000
 #define PAD_START 0x8
 #define PAD_R 0x100
 #define PAD_L 0x200
@@ -153,7 +154,8 @@ typedef struct ScheduleAlarm {
 typedef struct SaveData {
     /* 0x0000 */ char unk_0000[0x4];
     /* 0x0004 */ uint8_t isNight;
-    /* 0x0005 */ char unk_0005[0x7];
+    /* 0x0005 */ char unk_0005[0x3];
+    /* 0x0008 */ int32_t timeSpeedOffset; // 0 or TIME_SPEED_INVERTED
     /* 0x000C */ int32_t day;
     /* 0x0010 */ int32_t totalDay;
     /* 0x0014 */ int32_t cutsceneIndex; // Play_Init takes nextCutsceneIndex; 0xFFF0 and up picks the scene layer, then it is 0
@@ -202,6 +204,7 @@ typedef struct SaveData {
 
 // The final hours: from midnight of the last day, SaveData.day, until the moon falls at dawn.
 #define FINAL_DAY 3
+#define DAY_BEFORE_FIRST 0 // a cycle as it starts, until its dawn
 #define CUTSCENE_NONE 0xFFEF
 #define CUTSCENE_MOON_BROKEN 0xFFF7 // into Termina Field once Majora is beaten: the ending
 #define SCENE_LAYER_MOON_BROKEN 8
@@ -560,6 +563,11 @@ typedef struct Camera {
 
 // Camera_Follow's eyeRate: 0.2 in its first update, then CAMERA_FOLLOW_RATE_STEP of the way on to
 // CAMERA_FOLLOW_RATE_MOST after each.
+#define CAM_MODE_NORMAL 0
+#define CAM_MODE_TARGET_FRIEND 7
+#define CAM_MODE_TARGET 9
+#define CAM_MODE_TALK 11
+#define CAM_MODE_TARGET_FOE 14
 #define CAM_MODE_DEKU_FLOWER 15
 #define CAM_MODE_FREE 31 // the C-stick's: Camera_Follow
 #define CAMERA_FOLLOW_RATE_STEP 0.2f
@@ -582,7 +590,8 @@ typedef struct {
 } CameraMode; // size = 0x8
 
 typedef struct {
-    /* 0x00 */ char unk_00[0x8];
+    /* 0x00 */ uint32_t validModes; // a bit a mode; one not here runs mode 0
+    /* 0x04 */ char unk_04[0x4];
     /* 0x08 */ CameraMode* cameraModes;
 } CameraSetting; // size = 0xC
 
@@ -955,7 +964,12 @@ typedef struct UiScreenContext {
     /* 0x04 */ void* owner; // the game's system: the running game state at UI_OWNER_GAME_STATE
     /* 0x08 */ void* activeScreen; // the gUiScreens entry that is up
     /* 0x0C */ void* nextScreen; // the gUiScreens entry to change to, null once changed
-} UiScreenContext; // size = 0x10 (at least)
+    /* 0x10 */ uint8_t ready; // the next screen is loaded; the active one updates only with both
+    /* 0x11 */ uint8_t open;
+} UiScreenContext; // size = 0x12 (at least)
+// A screen's vtable slots Game_Loop calls when it changes screens: the one left, the one come to.
+#define UI_SCREEN_CLOSE_SLOT 12
+#define UI_SCREEN_OPEN_SLOT 7
 // The owner's running game state: the play state in play, whose input the screens read.
 #define UI_OWNER_GAME_STATE 0x16C
 // Game_Loop's load of activeScreen before the screen's update (docs/ui.md "The screen step").
@@ -1234,6 +1248,14 @@ typedef struct ScheduleScreen {
 // The gate's owner's float: the update's step, which it passes to UiLayout_Calc.
 #define SCHEDULE_UPDATE_STEP 0x170
 // SaveData.time the title bar shows while the clock is stopped: 6:00.
+// What the notebook is to show when the game opens it (0x1B3DC0): entries of 8 bytes in the order
+// shown, then the last one's index, -1 for none. Made at its first use, when gScheduleNewsMade's low bit is set.
+typedef struct ScheduleNews {
+    /* 0x00 */ uint8_t entries[8][8];
+    /* 0x40 */ int16_t last;
+} ScheduleNews; // size = 0x44
+extern ScheduleNews gScheduleNews; // 0x006B7C58
+extern uint8_t gScheduleNewsMade; // 0x006568B4
 #define SCHEDULE_CLOCK_STOPPED_TIME 0x4000
 #define SCHEDULE_SCREEN_VTABLE 0x0063A3BC
 #define SCHEDULE_SCREEN_UPDATE_SLOT 8 // ScheduleScreen_Update
@@ -1415,6 +1437,23 @@ typedef struct MessagePrinter {
 // The message object's ocarina mode word, and its value in free play.
 #define MESSAGE_OCARINA_MODE 0x42C
 #define MESSAGE_OCARINA_MODE_FREE_PLAY 0xD
+// Message_UpdateOcarina's modes, the N64 game's message modes by number: a played song is played back
+// with its name (0x13 to 0x16), then 0x17 and 0x18 end the ocarina and let the song act.
+#define MESSAGE_OCARINA_MODE_PLAY_BACK 0x13
+#define MESSAGE_OCARINA_MODE_PLAYED_BACK 0x17
+#define MESSAGE_PLAY 0x444 // PlayState*
+// Offsets in PlayState of the message part's ocarina words, u16 each.
+#define PLAY_OCARINA_SONG 0x8364 // OCARINA_SONG_*, the song played
+#define PLAY_OCARINA_MODE 0x8366
+#define PLAY_OCARINA_ACTION 0x8368
+#define PLAY_OCARINA_MODE_ACTIVE 1
+#define OCARINA_ACTION_FREE_PLAY 0x1
+#define OCARINA_ACTION_FREE_PLAY_DONE 0x32
+#define OCARINA_ACTION_38 0x38
+#define OCARINA_ACTION_38_DONE 0x39
+#define OCARINA_SONG_ELEGY 3
+#define OCARINA_SONG_TIME 6
+#define OCARINA_SONG_SOARING 9
 
 // BgCheck_Allocate's budget for a scene's static collision (docs/formats/scene_files.md).
 #define BGCHECK_SUBDIV_OVERLAP 50
@@ -1579,7 +1618,35 @@ typedef struct MainScreen {
     /* 0x20 */ UiWidget* camChange; // cam_change: the eye, "View"
     /* 0x24 */ UiWidget* camPicture; // cam_picture: the pictograph box
     /* 0x28 */ UiWidget* camReturn; // cam_return: the camera, "Return"
-} MainScreen; // size = 0x2C (at least)
+    /* 0x2C */ char unk_2C[0x28];
+    /* 0x54 */ UiWidget* itemsButton;
+    /* 0x58 */ UiWidget* mapButton;
+    /* 0x5C */ UiWidget* masksButton;
+    /* 0x60 */ UiWidget* viewButton; // View, the pictograph box or Return
+    /* 0x64 */ UiWidget* gearButton;
+    /* 0x68 */ UiWidget* ocarinaButton;
+} MainScreen; // size = 0x6C (at least)
+// MainScreen_OnButton(screen, button, event, cancelled, context)'s event, the stylus let go of the
+// button; it asks that the button is gUiPressedWidget.
+#define UI_BUTTON_RELEASED 0
+extern UiWidget* gUiPressedWidget; // 0x656010
+
+// PadReader_Read(reader, pad) fills it from the HID module; Input_Update then makes ZL a second L
+// and ZR a second R.
+typedef struct PadStatus {
+    /* 0x00 */ int16_t circlePadX;
+    /* 0x02 */ int16_t circlePadY;
+    /* 0x04 */ int16_t cStickX;
+    /* 0x06 */ int16_t cStickY;
+    /* 0x08 */ uint32_t held; // PAD_*
+    /* 0x0C */ uint32_t pressed;
+    /* 0x10 */ uint32_t released;
+} PadStatus; // size = 0x14
+
+// The game's settings registers, as the N64 game's gRegEditor.
+extern void* gRegs; // 0x66889C
+#define REG_TIME_SPEED 0x32 // the clock's units a tick, 2 in play; SaveData.timeSpeedOffset is added
+#define TIME_SPEED_INVERTED -1 // SaveData.timeSpeedOffset after the Inverted Song of Time
 
 // gUiCommonLayouts.
 #define UI_LAYOUT_TOUCH_PANEL 0 // Joker.Main.Play.TouchPanel: the main touch screen's HUD
@@ -1721,6 +1788,12 @@ typedef struct MotionState {
 #define GYRO_READER_HISTORY_INDEX 0x8AC // u32: the next of its 256 kept samples; ReadLocal moves it by what it read
 
 // The player's look in first person and with an aimed item (Player_UpdateLook).
+#define PLAYER_FORM_NOW 0x1FF // u8, PLAYER_FORM_*
+#define PLAYER_WATER_DEPTH 0x8C // float, how far under the surface he stands
+#define PLAYER_SPEED 0x11E30 // float, along the ground
+#define PLAYER_DEKU_HOPS_LEFT 0x11ECF // u8, DEKU_HOPS on the ground, one less each hop over water
+#define DEKU_HOPS 5
+#define PLAYER_STATE1_BARRIER 0x10 // Zora Link's barrier, which spends magic (Player_ActionFastSwim)
 #define PLAYER_STATE_FLAGS_1 0x11DB0 // u32
 #define PLAYER_STATE1_FIRST_PERSON 0x100000
 #define PLAYER_STATE1_RIDING 0x800000 // by 2S2H's name: B holds the bow
@@ -1812,4 +1885,132 @@ extern void* gMessageObject; // 0x006B3724
 extern uint8_t gOcarinaSongButtons[][OCARINA_SONG_BUTTONS_SIZE]; // 0x006A2AF6
 extern uint8_t gOcarinaListSongs[OCARINA_LIST_SONGS]; // 0x00620D64
 
+// Actors by their N64 names (docs/actors.md "Bosses" and "Other actors read"); offsets in the actor.
+#define ACTOR_HEALTH 0xBB // s8, N64's colChkInfo.health
+#define ACTOR_BGCHECK_FLAGS 0x94 // u16
+#define BGCHECK_ON_GROUND 0x1
+// Boss_01, Odolwa.
+#define BOSS01_HEALTH 15
+#define BOSS01_MAY_BLOCK 0x35B // u8: a hit is taken on the shield while not 0
+#define BOSS01_UNTOUCHABLE 0x210 // s16, ticks no hit counts
+// Boss_Hakugin, Goht.
+#define BOSS_HAKUGIN_HEALTH 20
+// Boss_03, Gyorg.
+#define BOSS03_HEALTH 18
+#define BOSS03_ACTION 0x1F8
+#define BOSS03_SCENE_STEP 0xA19 // u8, of Boss03_MineScene
+#define BOSS03_UNTOUCHABLE 0xA25 // u8, ticks no hit counts
+#define BOSS03_STUN_TIMER 0xA26 // s16
+#define BOSS03_SCENE_STATE 0xEBA // s16, of the scenes in the stun and before the second phase
+#define BOSS03_SCENE_CAMERA 0xEBC // s16, 0 for none
+#define BOSS03_FLAGS 0xF24 // u16
+#define BOSS03_SECOND_PHASE 0x2
+// Boss_02, Twinmold: two actors and the battle's handler, which also runs the intro.
+#define PLAY_TWINMOLD_SCALE 0xF0D8 // float, the giant's
+#define BOSS02_OBJECT_SLOT 0x1F8 // s32
+#define PLAY_TWINMOLD_RED 0xF0DC // Actor*
+#define OBJECT_TWINMOLD_RED 0x298
+#define OBJECT_TWINMOLD_BLUE 0x299
+#define BOSS02_HITS_TO_STUN 0x9100 // s32, BOSS02_HITS after a stun and whenever it burrows
+#define BOSS02_HITS 3
+#define BOSS02_INTRO_STATE 0x67A0 // s16, of the handler
+#define BOSS02_INTRO_WAIT_LANDING 1
+extern int32_t gBoss02Values[]; // 0x0065EBC0
+#define BOSS02_VALUE_STUN_DAMAGE 0x120 // s32, the most one stun takes
+#define PLAYER_CS_ACTION_END 6
+// En_Bombers, the Bombers who walk about in Clock Town.
+#define EN_BOMBERS_HINT 0x974 // what it has to tell, or null; with one it runs up to Link
+// The Sheikah stone.
+#define HINT_STONE_NEWS 0x4D0 // u8: HINT_STONE_NEW shines and calls
+#define HINT_STONE_NEW 2
+#define HINT_STONE_SEEN 1
+// En_Arrow.
+#define ARROW_TYPE 0x1C // s16
+#define ARROW_TYPE_ICE 4
+#define ARROW_ACTION 0x524
+#define BGCHECK_IN_WATER 0x20
+#define ACTOR_BG_ICEFLOE 0x13E
+#define ICEFLOE_TICKS 300
+#define ENTRANCE_GYORG 0xB800
+#define PLAY_COLLISION 0xAB0 // N64's colCtx
+#define PLAY_INPUT 0x28 // PadStatus with the sticks after it, what Input_CStickNeutral takes
+// Bg_F40_Block, Stone Tower's blocks.
+#define STONE_TOWER_BLOCK_SPEED_OUT 20.0f
+#define STONE_TOWER_BLOCK_SPEED_BACK 40.0f
+// Obj_Warpstone, the owl statues.
+#define WARPSTONE_COLLIDER_HITS 0x21D // u8
+#define COLLIDER_HIT 0x2
+#define WARPSTONE_ACTION 0x268
+// Obj_Raillift.
+#define RAILLIFT_ACTION 0x20C
+// The player's item get (Player_StepGetItem).
+#define PLAYER_GET_ITEM 0x91C // s16, GI_*
+#define GI_HEART_PIECE 0xC
+#define PLAYER_GET_ITEM_STARTED 0x11E4C // u8
+#define FANFARE_HEART_CONTAINER 0x1000024
+#define FANFARE_NOW 1
+
+// Player_ActionElegy: his step counts PLAYER_ACTION_COUNTER up, makes the statue at ELEGY_STATUE_TICK
+// and ends past ELEGY_LAST_TICK or on a button.
+#define PLAYER_ACTION_COUNTER 0x11E4E // s16, N64's av2
+#define ELEGY_STATUE_TICK 15
+#define ELEGY_LAST_TICK 135
+#define PLAY_ELEGY_STATUES 0x2394 // En_Torch2*, by PLAYER_FORM_NOW
+#define EN_TORCH2_WAIT 0x251 // u8, ticks before its next state
+#define EN_TORCH2_ALPHA 0x252 // s16; one that stands elsewhere fades out before it comes here
+// The bosses' eyeballs are meshes of their own models: the ids Model_HideMesh takes, a
+// mesh's third byte in the model's mshs table. Odolwa's are on the back of his head.
+#define SKEL_ANIME_MODEL 0x34 // from a SkelAnime, what it draws
+#define BOSS01_SKEL_ANIME 0x21C
+#define BOSS01_MESH_EYE_GLOW 2
+#define BOSS01_MESH_EYE 5
+#define BOSS01_MESH_EYELID 6
+#define BOSS_HAKUGIN_SKEL_ANIME 0x1FC
+#define BOSS_HAKUGIN_MESH_EYE_SOCKET 9
+#define BOSS_HAKUGIN_MESH_EYE 10
+#define BOSS_HAKUGIN_MESH_EYE_LENS 11
+#define BOSS03_SKEL_ANIME 0x200
+#define BOSS03_MESH_EYE 4
+#define BOSS03_MESH_EYE_LENS 5
+// En_Bsb, Captain Keeta: EnBsb_Chase, his walk up the path. Its speed is 2/3 of the N64 game's,
+// whose other speeds this game keeps as they are.
+#define EN_BSB_CHASE_SPEED 2.3333333f
+#define EN_BSB_CHASE_SPEED_N64 3.5f
+// The Swordsman's School: EnDoor_Idle does nothing there while WEEK_EVENT_SWORD_TRAINING is set.
+#define SCENE_SWORDSMAN 0x54
+#define COMMON_WEEK_EVENTS 0x1250 // of gCommonData
+#define WEEK_EVENT_SWORD_TRAINING 82 // weekEventReg byte, bit 3
+#define WEEK_EVENT_SWORD_TRAINING_BIT 0x8
+#define EN_DOOR_ACTION 0x20C
+// The player's hands. ITEM_ACTION_BOW to ITEM_ACTION_BOW_LIGHT are the items ITEM_BOW on, in order.
+#define PLAYER_HELD_ITEM_ACTION 0x1FB // s8, N64's heldItemAction
+#define PLAYER_ITEM_ACTION 0x1FE // s8, N64's itemAction
+#define PLAYER_HELD_ACTOR 0x8E4
+#define ITEM_ACTION_BOW 9
+#define ITEM_ACTION_BOW_LIGHT 12
+#define ITEM_ARROWS_FIRST 1 // ITEM_BOW, with plain arrows; then fire, ice and light, a slot each
+#define ACTOR_EN_ARROW 0xF
+#define COMMON_MAGIC_STATE 0x3684 // s16, N64's magicState
+#define COMMON_MAGIC_COST 0x368E // s16, what the state's step takes
+#define MAGIC_STATE_IDLE 0
+#define MAGIC_STATE_TAKEN 3 // from here the cost has been taken off
+#define MAGIC_STATE_CONSUME_LENS 7
+#define PLAY_SHOTS_LEFT 0xC531 // s8, of a shooting game
+// Player_SetAction clears the sword's state when it takes Link out of Player_ActionShield, in which
+// he stabs; the N64 game left it (its Infinite Sword Glitch).
+#define PLAYER_ACTION 0xE14
+#define PLAYER_CS_ID 0x11DCE // s8, N64's csId: the scene his own action started
+#define PLAYER_SWORD_STATE 0x11E3B // s8, N64's meleeWeaponState
+#define PLAYER_STATE_FLAGS_2 0x11DB4 // u32
+#define PLAYER_STATE2_SWORD_OUT 0x20000
+#define PLAYER_STATE1_SWIMMING 0x8000000
+// nnsnd's sound system; it starts with the console's sound setting (config block 0x70001).
+extern uint8_t gSoundSystem[]; // 0x007C1704
+#define SOUND_SYSTEM_OUTPUT_MODE 3 // u8: 0 mono, 1 stereo, 2 surround
+#define SFX_CHOICE_MOVED 0x1000775
+#define SFX_SAVED 0x100078F
+// "Do you want to save?" with Yes and No, which the game asks after its credits.
+#define TEXT_ASK_SAVE 0x575E
+#define MESSAGE_MGR_WINDOW 0x2C
+#define MESSAGE_WINDOW_ANSWER 0x430 // u8, 0 the first
 #endif

@@ -126,3 +126,9 @@ two frames after the printer starts instead of 46 (mm-qt-on against mm-qt-off). 
 guard's message 0x516 in the carpenter's entry (three boxes, a 0x27 and 0x28 pair, a 0x29 of
 ten), each box is whole in its first update and the third stops after "..." for half a second
 (state 3, 32 frames) before "A sword?" (mm-qt-box).
+
+## A question of the game's own
+`Message_StartTextbox` (0x21BAFC) takes the play state, a text's id and the actor who speaks (or null). Text
+0x575E is "Do you want to save?" with Yes and No, asked after the credits. While the message context's
+state is the choice's and `Message_ShouldAdvance` (0x1ADB90) is true, the answer is the byte at + 0x430 of the
+window the message manager keeps at + 0x2C, 0 for the first.
