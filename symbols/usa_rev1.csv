@@ -247,6 +247,7 @@ vaddr,name
 005b506c,ScheduleData_ClearAlarm
 005b59ec,LapTimeScreen_Draw
 005b838c,FileSelectScreen_UpdateStart
+005b9014,FileSelectScreen_AskName
 005ba24c,FileSelectScreen_Draw
 005ba52c,FileSelectScreen_Init
 005bb5b8,FileSelectScreen_Update
@@ -256,6 +257,7 @@ vaddr,name
 005c1498,ItemScreen_Update
 005c22cc,ItemScreen_DrawBase
 005c2bec,PresentPhotoScreen_Draw
+005d017c,Swkbd_Launch
 005ec308,AnimPlayer_Step
 005f5290,OcarinaPlayLayout_Close
 005f7f38,OcarinaListLayout_Close

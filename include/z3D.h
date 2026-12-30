@@ -941,12 +941,23 @@ typedef struct FileSelectScreen {
     /* 0x34 */ char unk_34[0x588];
     /* 0x5BC */ uint8_t page; // FILE_SELECT_PAGE_*, set once the slide to it ends
     /* 0x5BD */ uint8_t nextPage; // the page being slid to, or page
-    /* 0x5BE */ char unk_5BE[0xA];
+    /* 0x5BE */ char unk_5BE[0x2];
+    /* 0x5C0 */ int32_t file; // under the cursor, from 0
+    /* 0x5C4 */ char unk_5C4[0x4];
     /* 0x5C8 */ int32_t startChoice; // FILE_START_CHOICE_*: the Start page's button under the cursor
-} FileSelectScreen; // size = 0x5CC (at least)
+    /* 0x5CC */ char unk_5CC[0x6];
+    /* 0x5D2 */ uint8_t naming; // an empty file was chosen: FileSelectScreen_AskName comes next, and clears it
+} FileSelectScreen; // size = 0x5D3 (at least)
 #define FILE_SELECT_PAGE_FILES 0
 #define FILE_SELECT_PAGE_START 1 // the file's Start, Copy, Erase and Options
 #define FILE_SELECT_PAGE_COPY 2
+// FileSelectScreen_AskName's call of the console's keyboard (Swkbd_Launch: started, SwkbdState, letters, its size), from
+// its start, and what it reads of the answer.
+#define FILE_SELECT_ASK_NAME_KEYBOARD_CALL 0x16C
+#define SWKBD_STATE_RESULT 0x138 // SWKBD_RESULT_OK takes the name, any other goes back
+#define SWKBD_STATE_TEXT_OFFSET 0x144 // of the text in the shared letters, in letters
+#define SWKBD_RESULT_OK 2
+#define FILE_NAME_LETTERS 8
 #define FILE_START_CHOICE_START 0
 #define FILE_START_CHOICE_COPY 1
 #define FILE_START_CHOICE_OPTIONS 2

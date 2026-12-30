@@ -121,6 +121,13 @@ The slide to the Start page moves the file rows (`plate_x_n`, `plate_y_n`, `plat
 `null_plate_g`) by animation from x 14 to -306, and `start_g`'s matrix from 360 to 40; a widget's
 matrix (+0xE0) is the one it was last drawn with, so a hidden group's is stale.
 
+An empty file chosen sets `naming` (+0x5D2), and the files page's update (0x5B8964) calls
+`FileSelectScreen_AskName` (0x5B8EA4) every update from the end of the row's animation until it clears it. That
+fills a `SwkbdState` (two buttons, 8 letters, the hint a message), starts the console's keyboard and waits for it at one
+call (+0x16C), the game standing still meanwhile. With `SWKBD_RESULT_OK` it copies the letters into the file at
++0x128, dates it and slides to the page that writes it; any other result brings the row back. Read, and run with the call
+answered in its place.
+
 File select's Options screen is `gOptionsUiScreen` (0x6F7348, vtable 0x63A11C), built by
 `OptionsScreen_Init` (0x5A3614, the vtable's eighth entry). `OptionsScreen_Draw` (0x5A31BC) queues
 the top screen's background (+0x1C) on 0, the title bar, "Options" with the clock (+0x20), on 2
