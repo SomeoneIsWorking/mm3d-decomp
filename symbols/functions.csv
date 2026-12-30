@@ -267,6 +267,7 @@ vaddr,name
 00601a94,ItemIcon_ShowCount
 00601e18,ItemIcon_FrameOf
 00601e98,ItemIcon_SetCount
+00601fa0,MessageIcon_Cell
 006047cc,Message_UpdateOcarina
 00607584,MessagePrinter_InstantOff
 00607604,MessagePrinter_InstantOn

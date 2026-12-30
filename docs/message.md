@@ -67,6 +67,12 @@ Seen drawn by putting codes into a message (z3d-mods run `gap-ic3`): 0x1D and 0x
 draw nothing; 0x28 to 0x32 are small pictures (a sun, a moon, three numbered boxes, two touch
 buttons, a clock face, a wave, a card); 0x36 is a white emblem (the credits use it).
 
+An icon's cell is `MessageIcon_Cell(icon)` (0x6020FC in Rev 1, 0x601FA0 before it), a lookup in a table of 0x37 ints at
+0x61ED78 (Rev 1); what lies past it is another table. 0x5FDEC4 makes the icon's quad (`TEXT_GLYPH_SIZE`): the sheet's
+texture and its size at +0 to +0x10, its place and size at +0x14, its corner and size in the sheet at +0x28, from
+0x5FE2BC: cell c is at x 96 + 16 (c mod 10), y 16 (c div 10), a row lower from cell 40 on. Icon 0x36 is 32 by 32 at (224, 96),
+whatever its cell. Clear in all three languages' sheets: cells 47 to 49, 55, 56 and 65.
+
 A message can be shown on demand through South Clock Town's owl statue (entrance 0xD890):
 its `Actor.textId` (+0x11A) is written back every frame, so the number has to be written
 again in the frames A is held (`txt-mm-p7`).

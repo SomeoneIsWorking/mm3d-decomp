@@ -1417,6 +1417,7 @@ extern ScheduleData gScheduleData; // 0x0072F060
 #define OCARINA_LIST_SONGS 14
 #define OCARINA_SONG_BUTTONS_SIZE 9
 // The songs' names alone, in docs/message.md's order (not the list's: the Lullaby's intro is tenth).
+#define MESSAGE_ICON_CELL_TABLE 0xC // MessageIcon_Cell's literal: the table of cells, an int an icon
 #define MESSAGE_SONG_NAMES 0x4E39
 // A message's text is compiled into elements; the printer shows them over time (docs/message.md).
 // An element calls the method of its control code on the printer.
@@ -2027,6 +2028,7 @@ extern int32_t gBoss02Values[]; // 0x0065EBC0
 #define PLAYER_HELD_ACTOR 0x8E4
 #define ITEM_ACTION_BOW 9
 #define ITEM_ACTION_BOW_LIGHT 12
+#define ITEM_ACTION_HOOKSHOT 13
 #define ITEM_ARROWS_FIRST 1 // ITEM_BOW, with plain arrows; then fire, ice and light, a slot each
 #define ACTOR_EN_ARROW 0xF
 #define COMMON_MAGIC_STATE 0x3684 // s16, N64's magicState
