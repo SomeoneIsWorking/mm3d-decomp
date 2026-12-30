@@ -40,6 +40,11 @@ went through (0xD890 at South Clock Town's owl statue, 0x5400 in Termina Field f
   `saveWriter` (only the buffer is used, and the read is done on return), sets `Play_Init` as the
   next state, `running` 0, and clears the timers and the HUD's state. It does not look whether the
   file exists.
+- File select also starts the service that reads ZL, ZR and the C-stick, `ExtraPad_Start`
+  (0x17FB60, no argument that it reads): the service's state, the byte at 0x6B0843 in v1.1, goes 0, 3,
+  4 within a frame or two of file select coming up. A file loaded from the title without it stays at
+  0, and `PadReader_Read` then takes its other branch, which knows no ZL, ZR or C-stick and gives
+  Select as Start (seen live, both ways in, v1.1).
 
 `SaveFile_StartWrite` has no other direct caller in the image.
 

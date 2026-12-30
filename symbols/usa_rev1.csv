@@ -65,6 +65,7 @@ vaddr,name
 0017ea7c,MessageMgr_DrawWindow
 0017eafc,LayoutDrawManager_Draw
 0017eb24,Message_ParseText
+0017fa04,ExtraPad_Start
 00180b68,Camera_Update
 00184558,Cutscene_ProcessCommands
 0018abe8,SaveFile_UpdateWrite
