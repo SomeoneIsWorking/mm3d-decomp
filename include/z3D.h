@@ -249,10 +249,31 @@ typedef struct RespawnData {
     /* 0x0E */ int16_t playerParams; // 0x0DFF at South Clock Town's owl statue
     /* 0x10 */ uint16_t entrance;
     /* 0x12 */ uint8_t room; // the room the scene loads first
-    /* 0x13 */ char unk_13[0xD];
+    /* 0x13 */ uint8_t data;
+    // The scene's flags that last until it is left: Play_VoidOut's (0x230EC8) copies of PLAY_TEMP_*.
+    /* 0x14 */ uint32_t tempSwitchFlags;
+    /* 0x18 */ uint32_t tempCollectFlags[2];
 } RespawnData; // size = 0x20
 
 #define RESPAWN_COUNT 8
+#define RESPAWN_MODE_DOWN 0 // where a void out returns the player; flag 1, set by 0x230EC8
+#define RESPAWN_MODE_RETURN 1 // where a grotto's exit does; flag 2
+#define RESPAWN_PLAYER_PARAMS_DOWN 0x0DFF
+#define PLAY_TEMP_SWITCH_FLAGS 0x22FC // u32
+#define PLAY_TEMP_COLLECT_FLAGS 0x2314 // u32[2]
+// The first of CommonData is the file, SaveWriter.buffer's size.
+#define SAVE_FILE_SIZE 0x13618
+// SaveFile_Load reads the file into the writer's buffer and copies it from there between these.
+#define SAVE_FILE_LOAD_READ 0xC // ldr r0, [r0, #8], r0 and r4 the writer
+#define SAVE_FILE_LOAD_READ_DONE 0x98
+// PlayState.sceneNum of the bosses' rooms.
+#define SCENE_LAST_BS 0x0B
+#define SCENE_MITURIN_BS 0x1F
+#define SCENE_INISIE_BS 0x36
+#define SCENE_HAKUGIN_BS 0x44
+#define SCENE_SEA_BS 0x5F
+#define TIMER_COUNT 7
+#define TIMER_MOON_CRASH 3
 
 // The camera options' choices, in the order the Options screen steps through them.
 #define CAMERA_INVERT_NONE 0
@@ -279,11 +300,15 @@ typedef struct CommonData {
     /* 0x0352C */ uint8_t swimInvert; // the Swimming Controls option: 1 inverts up and down
     /* 0x0352D */ uint8_t freeCameraInvert; // the Free Camera option: CAMERA_INVERT_*
     /* 0x0352E */ uint8_t volume; // the Adjust Volume option: VOLUME_*, applied by Audio_SetVolumeSetting
-    /* 0x0352F */ char unk_0352F[0x167];
+    /* 0x0352F */ char unk_0352F[0x11];
+    /* 0x03540 */ uint8_t timerStates[TIMER_COUNT]; // 0 is off; a load clears them
+    /* 0x03547 */ char unk_03547[0x14F];
     /* 0x03696 */ uint16_t minigameStatus; // MINIGAME_STATUS_*
     /* 0x03698 */ char unk_03698[0x6];
     /* 0x0369E */ uint16_t nextCutsceneIndex; // the next scene's SaveData.cutsceneIndex; CUTSCENE_NONE leaves it (docs/save.md "Scene layers")
-    /* 0x036A0 */ char unk_036A0[0xFF7C];
+    /* 0x036A0 */ char unk_036A0[0xFF78];
+    /* 0x13618 */ int16_t fileNum;
+    /* 0x1361A */ char unk_1361A[0x2];
     /* 0x1361C */ int32_t setup; // 1 on the title screen, 0 in play
     /* 0x13620 */ int32_t sceneLayer; // added to the entrance: 0 in ordinary play (docs/save.md "Scene layers")
     /* 0x13624 */ int32_t respawnFlag; // n > 0: the next scene load starts from respawn[n - 1], then it is 0

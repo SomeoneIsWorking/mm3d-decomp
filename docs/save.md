@@ -104,3 +104,12 @@ sits at entry + 8, so Termina Field's entry (0x2A) is the one at 0x69FD3C whose 
 
 z3d-mods' Debug menu names its warps by these entries and checks each against this table in the
 installed code at install.
+
+## A file read, and a void out
+`SaveFile_Load` reads the file's `SAVE_FILE_SIZE` (0x13618) bytes from the card right after its start: the call at
+`SAVE_FILE_LOAD_READ`, whose result is taken at `SAVE_FILE_LOAD_READ_DONE` (`include/z3D.h`). What follows only needs the
+bytes in its buffer.
+
+`Play_VoidOut` (0x230EC8) starts the player where the scene was entered
+(`RESPAWN_MODE_DOWN`): it copies the scene's flags that last until it is left (`PLAY_TEMP_*`) into the respawn entry's
+`tempSwitchFlags` and `tempCollectFlags`, and the scene entered with respawn flag 1 takes them back.
