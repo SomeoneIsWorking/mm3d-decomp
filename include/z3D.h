@@ -1564,6 +1564,17 @@ typedef struct MessagePrinter {
 #define OCARINA_SONG_TIME 6
 #define OCARINA_SONG_SOARING 9
 
+// A scene's collision header and its polygons, as BgCheck_Allocate(context, play, header) takes them
+// (docs/formats/scene_files.md).
+#define COLLISION_VERTEX_COUNT 0x0E // u16
+#define COLLISION_POLYGON_COUNT 0x10 // u16
+#define COLLISION_VERTICES 0x18 // s16[3] each
+#define COLLISION_POLYGONS 0x1C
+#define COLLISION_VERTEX_MASK 0x1FFF
+#define COLLISION_POLYGON_SIZE 0x14
+#define COLLISION_POLYGON_CORNERS 0x2 // u16[3], flags over the mask
+#define COLLISION_POLYGON_NORMAL 0x8 // s16[3]
+#define COLLISION_POLYGON_DISTANCE 0x10 // float
 // BgCheck_Allocate's budget for a scene's static collision (docs/formats/scene_files.md).
 #define BGCHECK_SUBDIV_OVERLAP 50
 #define BGCHECK_SUBDIV_MIN 150
