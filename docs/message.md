@@ -138,3 +138,7 @@ ten), each box is whole in its first update and the third stops after "..." for 
 0x575E is "Do you want to save?" with Yes and No, asked after the credits. While the message context's
 state is the choice's and `Message_ShouldAdvance` (0x1ADB90) is true, the answer is the byte at + 0x430 of the
 window the message manager keeps at + 0x2C, 0 for the first.
+
+A text with answers has them on its last lines: the text state's +0x2D4 is the first answer's line and +0x2D8
+their number. `MessageText_LineY(text, line)` (0x1C6AD4) is a line's top in the window; the window's update (0x1DA9F8 in
+Rev 1) puts the cursor's widget (window +0x318) 8 below the chosen one's, and the choice's own screens (0x16F2B0) step it the same way.

@@ -2151,4 +2151,8 @@ extern uint8_t gSoundSystem[]; // 0x007C1704
 #define TEXT_ASK_SAVE 0x575E
 #define MESSAGE_MGR_WINDOW 0x2C
 #define MESSAGE_WINDOW_ANSWER 0x430 // u8, 0 the first
+#define MESSAGE_WINDOW_CURSOR 0x318 // UiWidget*, beside the answer it is on: MessageText_LineY plus 8
+#define MESSAGE_WINDOW_TEXT 0x364 // the laid-out text
+#define MESSAGE_TEXT_ANSWER_LINE 0x2D4 // s32, the first answer's line in the box
+#define MESSAGE_TEXT_ANSWERS 0x2D8 // s32, how many answers the text asks for, 0 none
 #endif

@@ -101,6 +101,7 @@ vaddr,name
 001c1154,AnimPlayer_SetAnim
 001c4e10,Message_GetState
 001c4fc8,MessageMgr_Get
+001c68cc,MessageText_LineY
 001ca5c0,ScheduleData_StepKnown
 001ca7bc,ScheduleData_StepDone
 001d0fc4,MessageWindow_SetText
