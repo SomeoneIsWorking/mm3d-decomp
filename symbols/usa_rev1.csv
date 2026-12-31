@@ -131,6 +131,7 @@ vaddr,name
 00204430,Player_Update
 0020e684,Inventory_ChangeAmmo
 0020e804,CutsceneManager_Stop
+002106d8,Player_HandleExits
 002116b8,Player_ResetLook
 002183b8,Input_CStickNeutral
 00219400,Motion_Update
@@ -146,6 +147,7 @@ vaddr,name
 0022053c,Actor_Spawn
 00220c90,Player_TryFastSwim
 0022166c,EffectSs_Spawn
+00222228,BgCheck_GetExitIndex
 002229bc,Camera_FreeModeChanged
 002230e8,Motion_GetLook
 00223edc,Model_Update

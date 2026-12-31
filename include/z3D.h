@@ -453,6 +453,7 @@ typedef struct PosRot {
     /* 0x00 */ Vec3f pos;
     /* 0x0C */ int16_t rot[3];
 } PosRot; // size = 0x14
+#define POS_ROT_YAW 0xE
 
 // How an actor's model is placed (docs/actors.md); the N64 game's ActorShape, as far as it is read.
 typedef struct ActorShape {
@@ -805,7 +806,9 @@ typedef struct PlayState {
     /* 0x9438 */ ObjectContext objectCtx;
     /* 0x94E8 */ char unk_94E8[0x2D78];
     /* 0xC260 */ int8_t roomNum; // the room in play
-    /* 0xC261 */ char unk_C261[0x2C8];
+    /* 0xC261 */ char unk_C261[0x287];
+    /* 0xC4E8 */ uint16_t* exitList; // the scene's exits' entrances, by BgCheck_GetExitIndex less 1
+    /* 0xC4EC */ char unk_C4EC[0x3D];
     /* 0xC529 */ int8_t transitionTrigger; // 20 requests a scene transition
     /* 0xC52A */ char unk_C52A[0x4];
     /* 0xC52E */ int16_t nextEntrance;
