@@ -442,6 +442,10 @@ typedef struct Vec3f {
     /* 0x8 */ float z;
 } Vec3f; // size = 0xC
 
+typedef struct {
+    int16_t x, y, z;
+} Vec3s;
+
 typedef struct PosRot {
     /* 0x00 */ Vec3f pos;
     /* 0x0C */ int16_t rot[3];
@@ -594,7 +598,10 @@ typedef struct Camera {
     /* 0x074 */ Vec3f eyeNext; // before collision
     /* 0x080 */ char unk_080[0x20];
     /* 0x0A0 */ struct PlayState* play;
-    /* 0x0A4 */ char unk_0A4[0xB2];
+    /* 0x0A4 */ char unk_0A4[0xA4];
+    /* 0x148 */ Vec3s inputDir; // the stick is read against its yaw
+    /* 0x14E */ Vec3s camDir; // Camera_GetCamDirYaw (0x22DF84) reads its yaw
+    /* 0x154 */ char unk_154[2];
     /* 0x156 */ int16_t setting; // an index of sCameraSettings
     /* 0x158 */ int16_t mode; // an index of the setting's cameraModes
     /* 0x15A */ char unk_15A[0x18];

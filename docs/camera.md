@@ -9,7 +9,8 @@ Addresses are the USA 1.0 layout (Project Restoration's output).
   `Camera.eyeNext` (+0x74) the eye before it.
 - `Camera.yawRate` and `pitchRate` (+0x14, +0x16) hold the C-stick's eased turn in
   `Camera_Follow`.
-- +0x148 holds the camera's direction as two s16 (pitch, yaw); +0x158 holds the mode.
+- `Camera.inputDir` (+0x148) is the direction the stick is read against and `camDir` (+0x14E) the
+  camera's own, each pitch, yaw and roll in the N64 order; +0x158 holds the mode.
 
 ## Which camera runs
 
