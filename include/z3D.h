@@ -1659,6 +1659,7 @@ extern SceneEntranceTableEntry gSceneEntranceTable[ENTRANCE_SCENE_COUNT]; // 0x0
 // PlayState.aButtonDoAction: a word cell of the action sheet, or none (docs/hud.md).
 #define DO_ACTION_NONE 10
 #define DO_ACTION_WORDS 38
+#define DO_ACTION_BUBBLE 41 // Deku Link's B with magic; the sheet has no word for it
 #define BUTTON_ENABLED 0
 #define BUTTON_DISABLED 0xFF
 

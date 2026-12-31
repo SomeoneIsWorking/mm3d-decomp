@@ -94,7 +94,8 @@ March; 27 Curl, Surface, Swim, Punch, Pound, Hook, Shoot, Snap, Proceed; 36 Dive
   (`textNum` 53);
 - a word, `bButtonDoAction`, while `bButtonDoActionActive` is set, `unk_865A` is 0 and B's item is
   a sword (0x4D to 0x4F), the Deku Nut, 0x5C or none. Player code compares the word with 24
-  Explode, 25 Dance and 26 March for the Blast, Kamaro's and Bremen masks (0x219280);
+  Explode, 25 Dance and 26 March for the Blast, Kamaro's and Bremen masks (0x219280). Deku Link with
+  magic has it set with 41, which the sheet has no word for (seen live);
 - else the item on B with a count (`textNum` 54), while the item is one and Link rides
   (`PLAYER_STATE1_RIDING`), or weekEventReg[8] has bit 0, or `bButtonAmmoPlusOne` is 2 or more, or
   the item is 0x5C. The count is `minigameAmmo` while `CommonData.minigameStatus` is 1, else
