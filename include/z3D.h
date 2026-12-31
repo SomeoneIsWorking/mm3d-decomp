@@ -668,6 +668,9 @@ typedef struct SaveWriter {
 // An entrance is scene << 9 | spawn << 4 | layer; a statue's entrance has layer 0.
 #define ENTRANCE_LAYER_MASK 0xF
 #define ENTRANCE_SCENE_SHIFT 9
+// Clock Town's sections: East, West, North, South, the Laundry Pool.
+#define ENTRANCE_SCENE_TOWN_FIRST 0x69
+#define ENTRANCE_SCENE_TOWN_LAST 0x6D
 #define ENTRANCE_SPAWN_SHIFT 4
 
 // Where an entrance leads: the scene (gSceneTable's index; negative for some, whose absolute
@@ -719,6 +722,7 @@ typedef struct {
     /* 0x244 */ void* setEnvColor; // null in some
     /* 0x248 */ void* isDone; // int32_t (*)(void* instance)
 } TransitionContext; // size = 0x24C
+#define TRANSITION_MODE_RUNNING 3 // PlayState.transitionMode while the instance runs
 
 // One loaded object (the N64 game's ObjectEntry): Object_UpdateEntries (0x175A00) makes the id
 // positive once its file read is done (docs/camera.md "Loads inside the scene skip").
@@ -1912,6 +1916,7 @@ typedef struct MotionState {
 #define PLAYER_FORM_NOW 0x1FF // u8, PLAYER_FORM_*
 #define PLAYER_WATER_DEPTH 0x8C // float, how far under the surface he stands
 #define PLAYER_SPEED 0x11E30 // float, along the ground
+#define PLAYER_YAW 0x11E34 // s16, N64's currentYaw: the way that speed goes
 #define PLAYER_DEKU_HOPS_LEFT 0x11ECF // u8, DEKU_HOPS on the ground, one less each hop over water
 #define DEKU_HOPS 5
 #define PLAYER_STATE1_BARRIER 0x10 // Zora Link's barrier, which spends magic (Player_ActionFastSwim)
@@ -1919,6 +1924,7 @@ typedef struct MotionState {
 #define PLAYER_STATE1_FIRST_PERSON 0x100000
 #define PLAYER_STATE1_RIDING 0x800000 // by 2S2H's name: B holds the bow
 #define PLAYER_STATE1_ITEM_AIMED 0x8 // an item is aimed (the bow); clear in the plain look
+#define PLAYER_STATE1_LEAVING 0x1 // set with IN_CUTSCENE as he walks through an exit (0x2106D8)
 #define PLAYER_STATE1_DEAD 0x80 // Player_Update (0x204A04) takes no input while csCtx.state, PLAYER_CS_ACTION, flags1 & 0x20000080 or flags3 (0x11DB8) & 0x80
 #define PLAYER_STATE1_IN_CUTSCENE 0x20000000 // N64's PLAYER_STATE1_20000000: held in a chest's opening or a door
 #define PLAYER_CS_ACTION 0x92C // u8, N64's csAction: an actor or a camera look holds the player while not 0

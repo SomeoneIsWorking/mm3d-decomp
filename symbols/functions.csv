@@ -151,8 +151,11 @@ vaddr,name
 0022419c,AnimPlayer_Update
 00224ef8,Inventory_GetAmmo
 00226330,Matrix_RotateY
+002267e0,Player_SetStanding
 00226c00,Player_NockArrow
 00228e5c,Motion_Reset
+00229470,Math_CosS
+002294a8,Math_SinS
 0022a6d8,Actor_Kill
 00231038,Player_StepGetItem
 0025436c,Boss03_Intro
