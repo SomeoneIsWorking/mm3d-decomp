@@ -707,10 +707,18 @@ typedef struct {
 typedef struct {
     /* 0x000 */ union {
         TransitionFade fade;
-        char data[0x234];
+        char data[0x228];
     } instanceData;
+    /* 0x228 */ void* init;
+    /* 0x22C */ void* destroy;
+    /* 0x230 */ void* update; // void (*)(void* instance, int32_t rate)
     /* 0x234 */ void* draw; // void (*)(void* instance)
-} TransitionContext; // size = 0x238 (at least)
+    /* 0x238 */ void* start;
+    /* 0x23C */ void* setType;
+    /* 0x240 */ void* setColor;
+    /* 0x244 */ void* setEnvColor; // null in some
+    /* 0x248 */ void* isDone; // int32_t (*)(void* instance)
+} TransitionContext; // size = 0x24C
 
 // One loaded object (the N64 game's ObjectEntry): Object_UpdateEntries (0x175A00) makes the id
 // positive once its file read is done (docs/camera.md "Loads inside the scene skip").
@@ -793,7 +801,6 @@ typedef struct PlayState {
     /* 0xC85A */ uint8_t transitionMode; // Play_Draw draws transitionCtx in 3 and 0xB
     /* 0xC85B */ char unk_C85B[0x5];
     /* 0xC860 */ TransitionContext transitionCtx;
-    /* 0xCA98 */ char unk_CA98[0x14];
     /* 0xCAAC */ TransitionFade transitionFadeFlash; // drawn by TransitionFade_Draw after the transition
 } PlayState;
 

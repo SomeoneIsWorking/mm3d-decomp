@@ -114,6 +114,11 @@ cutscene, 2026-11-18), per tick:
   stepping 4, 0x10, 0x22, to white; after the load the fade in lowers it from 0xEE through 0x6F to
   0 in black, and the mode goes back to 0. The fade flash stays at alpha 0.
 
+- `Play_UpdateTransition` (USA rev 1: 0x176AFC) runs it by `transitionMode` as OoT3D's: 3 calls the
+  instance's update (+0x230) at a rate of 2 a tick until isDone (+0x248). A fill lasts CommonData's
+  60 (plus `PlayState` +0xC535), a wipe moves by 14 (28 for types 8 and 9). The music's fade out, 30 ticks, is not
+  waited for.
+
 ## Material animations
 
 - Texture scroll and the other material animations (CMAB files) play through `AnimPlayer`s (0xA4
