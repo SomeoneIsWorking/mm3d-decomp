@@ -1552,6 +1552,8 @@ typedef struct MessagePrinter {
 #define PLAY_OCARINA_ACTION 0x8368
 #define PLAY_OCARINA_MODE_ACTIVE 1
 #define OCARINA_ACTION_FREE_PLAY 0x1
+// The player plays the song table's first song after its teacher; the others follow.
+#define OCARINA_ACTION_PROMPT_FIRST 0x12
 #define OCARINA_ACTION_FREE_PLAY_DONE 0x32
 #define OCARINA_ACTION_38 0x38
 #define OCARINA_ACTION_38_DONE 0x39
