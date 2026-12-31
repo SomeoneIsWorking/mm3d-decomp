@@ -329,7 +329,9 @@ typedef struct CommonData {
     /* 0x13620 */ int32_t sceneLayer; // added to the entrance: 0 in ordinary play (docs/save.md "Scene layers")
     /* 0x13624 */ int32_t respawnFlag; // n > 0: the next scene load starts from respawn[n - 1], then it is 0
     /* 0x13628 */ RespawnData respawn[RESPAWN_COUNT];
-    /* 0x13728 */ char unk_13728[0x18];
+    /* 0x13728 */ char unk_13728[0xD];
+    /* 0x13735 */ uint8_t showTitleCard; // 0: the player's setup (0x14D5E0) names no place this time; then it is 1
+    /* 0x13736 */ char unk_13736[0xA];
     /* 0x13740 */ uint8_t buttonStatus[9]; // by EQUIP_BUTTON_*: BUTTON_ENABLED or BUTTON_DISABLED, set every frame
     /* 0x13749 */ char unk_13749[0x1];
     /* 0x1374A */ uint16_t nextHudVisibility; // set for a frame when the HUD is asked to change
