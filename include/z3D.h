@@ -189,7 +189,8 @@ typedef struct SaveData {
     /* 0x1248 */ uint8_t weekEventReg[100]; // flag n is byte n / 8, bit n % 8
     /* 0x12AC */ char unk_12AC[0x234];
     /* 0x14E0 */ int8_t fishingPasses; // -1 before the first
-    /* 0x14E1 */ char unk_14E1[0x3];
+    /* 0x14E1 */ char unk_14E1[0x2];
+    /* 0x14E3 */ uint8_t instruments; // INSTRUMENT_*: the Gear screen shows it, with its mask held
     /* 0x14E4 */ ScheduleEventState scheduleEvents[64]; // by ScheduleEvent
     /* 0x17E4 */ char unk_17E4[0xC0];
     /* 0x18A4 */ uint16_t scheduleSteps[122]; // by ScheduleStep: SCHEDULE_STEP_*
@@ -210,6 +211,21 @@ typedef struct SaveData {
 #define SCENE_LAYER_MOON_BROKEN 8
 #define ENTRANCE_TERMINA_FIELD 0x5400
 #define CLOCK_TIME_DAWN 0x4000
+
+// SaveData.instruments, which GearScreen_Fill reads with the transformation's mask.
+#define INSTRUMENT_GORON_DRUMS 0x2
+#define INSTRUMENT_ZORA_GUITAR 0x4
+#define INSTRUMENT_DEKU_PIPES 0x8
+// The frames GearScreen_Fill gives its cells' icons: the first of those with levels.
+#define GEAR_FRAME_DEKU_PIPES 0x2D // then the drums and the guitar
+#define GEAR_FRAME_SWORD 0x4A // plus the sword's number, from 1
+#define GEAR_FRAME_SHIELD 0x4E // plus the shield's, from 1
+#define GEAR_FRAME_FISHING_PASS 0x4E
+#define GEAR_FRAME_QUIVER 0x50 // plus the level, from 1
+#define GEAR_FRAME_BOMB_BAG 0x53
+#define GEAR_FRAME_WALLET 0x56
+#define GEAR_FRAME_REMAINS 0x59 // Odolwa's, then the three others'
+#define GEAR_FRAME_NOTEBOOK 0x5D
 
 // SaveData.questItems: the songs, in the song table's order from the Sonata of Awakening; the
 // Song of Time is the seventh. The Goron Lullaby's intro has its own bit.
@@ -742,7 +758,9 @@ typedef struct PlayState {
     /* 0x05A0 */ char unk_05A0[0x4C8];
     /* 0x0A68 */ Camera* cameraPtrs[CAMERA_COUNT]; // the main camera first
     /* 0x0A78 */ int16_t activeCamera; // the index of the camera the view follows
-    /* 0x0A7A */ char unk_0A7A[0x1636];
+    /* 0x0A7A */ char unk_0A7A[0x32];
+    /* 0x0AAC */ uint16_t paused; // PLAY_PAUSED_*: 1 a touch screen is up, the world drawn behind it
+    /* 0x0AAE */ char unk_0AAE[0x1602];
     /* 0x20B0 */ ActorContext actorCtx;
     /* 0x2150 */ char unk_2150[0x2D8];
     /* 0x2428 */ CutsceneContext csCtx;
@@ -778,6 +796,11 @@ typedef struct PlayState {
     /* 0xCA98 */ char unk_CA98[0x14];
     /* 0xCAAC */ TransitionFade transitionFadeFlash; // drawn by TransitionFade_Draw after the transition
 } PlayState;
+
+// PlayState.paused under Items and Masks, which set it as they open: Play_Draw leaves the world out
+// from 3 to 6 (0x15F574), and the screens' topDim shows the still picture in its place.
+#define PLAY_PAUSED_WORLD 1
+#define PLAY_PAUSED_STILL 3
 
 // Play's still picture behind the Items and Masks screens (docs/ui.md "The screen step"), which
 // PauseBackground_Start and PauseBackground_IsReady take.
@@ -1000,6 +1023,11 @@ typedef struct OptionsScreen {
 // PICA registers the game writes itself (gPicaCommandNext): a command is the value, then the
 // header, the register in its low 16 bits and the bytes to write above.
 #define PICA_COMMAND_ALL_BYTES 0x000F0000
+#define PICA_REG_VIEWPORT_HALF_WIDTH 0x41 // a float of 7 bits' exponent and 16 of mantissa
+#define PICA_REG_VIEWPORT_WIDTH_INVERSE 0x42 // of the half's; 23 bits of mantissa, from bit 1
+#define PICA_REG_VIEWPORT_HALF_HEIGHT 0x43
+#define PICA_REG_VIEWPORT_HEIGHT_INVERSE 0x44
+#define PICA_REG_VIEWPORT_FROM 0x68 // x | y << 16
 #define PICA_REG_SCISSOR_MODE 0x65 // 3 draws only inside
 #define PICA_REG_SCISSOR_FROM 0x66 // x | y << 16, the framebuffer's own axes
 #define PICA_REG_SCISSOR_TO 0x67
@@ -1063,6 +1091,10 @@ typedef struct ItemScreen {
 #define ITEM_SCREEN_ITEM_CELLS 20
 #define ITEM_SCREEN_MASK_CELLS 24
 #define ITEM_SCREEN_BROWSING 2
+// ItemScreen_ShowText's call of UiModel_Set, from its start: the large model of the item under the
+// cursor, turning on the top screen (the system, a drawn item's id).
+#define ITEM_SCREEN_SHOW_TEXT_MODEL_CALL 0x174
+#define UI_MODEL_NONE 0x76
 // ItemScreen_Update's calls of ItemScreen_StepColumn for Left and Right, from its start.
 #define ITEM_SCREEN_UPDATE_LEFT_CALL 0x170
 #define ITEM_SCREEN_UPDATE_RIGHT_CALL 0x1A8
@@ -1722,6 +1754,11 @@ extern void* gRegs; // 0x66889C
 #define PICTURE_OFFSET 0x14
 #define PICTURE_SIZE 0x20
 #define PICTURE_UV 0x28
+// Its colours, four RGBA of floats, one a corner: byte 0x0D set takes the first for all of it, byte
+// 0x0E set none but the first's alpha.
+#define PICTURE_ONE_COLOUR 0x0D
+#define PICTURE_NO_COLOUR 0x0E
+#define PICTURE_COLOURS 0x3C
 // A pane's element.
 #define UI_PANE_ELEMENT 0x28
 // A text element (vtable 0x63C844): its box's offset from the pane and size, its shadow's offset
@@ -1769,6 +1806,17 @@ extern void* gRegs; // 0x66889C
 // LayoutDrawManager_Draw's call of the queue's list add (0x1B89D4, list, layout in r1, order), from
 // its start: every queued layout passes it, MessageMgr_DrawWindow's Telop by falling into it.
 #define LAYOUT_DRAW_MANAGER_LIST_ADD_CALL 0x14
+
+// What LayoutDrawManager_DrawQueue draws a queue's layouts with: LayoutRenderer_DrawLayout (renderer,
+// layout) one after another. Each widget's quads go to the GPU with its whole world matrix, through
+// `view` (three rows of four) and `projection` (four of four), which the queue's draw sets before
+// the first; either may be set between two layouts (LayoutRenderer_SetView, _SetProjection), which
+// draws what is held first.
+typedef struct LayoutRenderer {
+    /* 0x000 */ char unk_000[0xC44];
+    /* 0xC44 */ float projection[4][4];
+    /* 0xC84 */ float view[3][4];
+} LayoutRenderer; // size = 0xD50 (at least)
 
 typedef struct LayoutDrawManager {
     /* 0x0000 */ char unk_0000[0x14];

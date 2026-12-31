@@ -18,11 +18,14 @@ vaddr,name
 00124d6c,Texture_InitFromCtxb
 00124ec0,Graph_FrameEnd
 00125d54,UiTitleBar_SetTime
+00126294,LayoutRenderer_DrawLayout
 001267e8,LayoutDrawManager_DrawQueue
 0012e0e4,GyroscopeReader_UpdateDirection
 0012e2b0,GyroscopeReader_CalculateAxis
 0012e46c,GyroscopeReader_ReviseDirection
 00133908,GzfFont_Init
+00134d78,LayoutRenderer_SetView
+00134fe0,LayoutRenderer_SetProjection
 00138e9c,EffectSs_InitInfo
 0013be50,UiLayout_FindWidget
 001404a0,Sound_SetOutputMode
@@ -216,11 +219,13 @@ vaddr,name
 005a1738,ItemScreen_CountColor
 005a18a8,ItemScreen_SlotUsable
 005a1b48,ItemScreen_DrawCursor
+005a1c1c,UiModel_Set
 005a332c,OptionsScreen_Draw
 005a3640,OptionsScreen_Commit
 005a3784,OptionsScreen_Init
 005a3ed0,OptionsScreen_Update
 005a49e4,CommonData_Copy
+005a5cc8,GearScreen_Fill
 005a604c,GearScreen_Draw
 005a763c,OcarinaScreen_Draw
 005a7d00,OcarinaScreen_Update
@@ -256,6 +261,8 @@ vaddr,name
 005c0dc0,ItemScreen_ShowText
 005c1498,ItemScreen_Update
 005c22cc,ItemScreen_DrawBase
+005c280c,ItemScreen_IsReady
+005c2858,ItemScreen_Prepare
 005c2bec,PresentPhotoScreen_Draw
 005d017c,Swkbd_Launch
 005ec308,AnimPlayer_Step

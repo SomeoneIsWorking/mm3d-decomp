@@ -45,8 +45,8 @@ screen asks for is made at the next frame's step. A watch on `nextScreen` and pl
 
 A next screen is first prepared (0x10FC94, each frame before that step): its prepare (+0x10) runs
 once, and the byte at +0x10 of the context is what its ready check (+0x18) returns. Items' and
-Masks' prepare (0x5C26E8) starts play's still background (`PauseBackground_Start`, 0x1BB320, play +
-0x11010) unless Items or Masks is up already, and their check (0x5C269C) waits for the halfword at
+Masks' prepare (`ItemScreen_Prepare`, 0x5C26E8) starts play's still background (`PauseBackground_Start`, 0x1BB320, play +
+0x11010) unless Items or Masks is up already, and their check (`ItemScreen_IsReady`, 0x5C269C) waits for the halfword at
 +0x186 of the block at `*0x66889C` to be 8 (`PauseBackground_IsReady`, 0x1BDF28). With Masks entered
 from the Gear screen, which the game itself never does, that check never passed for Items: the
 change stayed pending and the active screen took no more changes (z3d-mods runs mm-stuck and
@@ -202,7 +202,7 @@ screen at 0.86 with Return and Options kept at full size, the game hit-tested Op
 drawn (the Options screen opened) and Return (back to play) (z3d-mods gear4 to gear6).
 
 The cells are `ItemIconButton`s in `GearScreen.cells` (`GEAR_CELL_*`), an `ItemIcon` in each whose
-frame `GearScreen_Init` (0x5A6158) and its fill (0x5A5B58) set, `ITEM_ICON_FRAME_EMPTY` where the
+frame `GearScreen_Init` (0x5A6158) and its fill (`GearScreen_Fill`, 0x5A5B58: `GEAR_FRAME_*`) set, `ITEM_ICON_FRAME_EMPTY` where the
 save has nothing; the heart pieces' has none. `cursorCell` steps by the table at 0x620364 (up, down,
 left, right for each cell). The cursor's description (0x5A52D8) is message 0x1700 + the icon's item
 (`ItemIcon_ItemOf`, 0x6120E4) for the event items, the box and the ocarina, 0x1737 + it for the
@@ -435,6 +435,16 @@ out). Two texts drawn together that give one index two colours show the first's 
 the next flush, partway through a word (z3d-mods atlas25: tabs drawn after a light one were light
 for 13 glyphs). A text that needs its own colour takes an index no other text drawn with it uses.
 
+## The layouts' camera
+
+`LayoutDrawManager_DrawQueue` sets a flat projection (0x1266F4, its last row 0, 0, 0, 1) and a view
+that looks straight at the screen (0x1265A0, its third row's last value the eye's distance), then
+draws each layout by `LayoutRenderer_DrawLayout`. A widget's `world` reaches the GPU whole, its
+third row too, from a picture (0x144F2C) as from a glyph (0x144CB8); a depth written there moves
+nothing, for the projection does not divide by it. Given a last row of 0, 0, 1 and one more than the
+eye's distance, it divides by 1 and the depth, and a view times a wall's matrix, set before a layout,
+stands all of that layout on the wall in perspective (z3d-mods `patch/mm3d/menu_room.cpp`).
+
 ## Making layouts
 
 `gLayoutManager` (0x7CDC9C, `LayoutManager.cpp`) holds the layout project `rom:/layout/Joker.mfpj`:
@@ -496,7 +506,8 @@ step, the first column, the last; it wraps from one end to the other) with the l
 column (z3d-mods bcol2: a write watch on `cursorColumn` sees 1 to 5 from it). The other two
 callers of the step pass 5 as the last column. Up and Down call `ItemScreen_StepRow` (0x5A0E58, the
 same arguments, rows 0 to 3). After any step `ItemScreen_ShowText` (0x5C0C50: the screen, the
-input) puts the text of the item under the cursor up.
+input) puts the text of the item under the cursor up, and its model, turning large on the top screen
+(`UiModel_Set`, 0x5A1AAC: `UI_MODEL_NONE` for a cell that holds nothing).
 
 ## Map screen
 
