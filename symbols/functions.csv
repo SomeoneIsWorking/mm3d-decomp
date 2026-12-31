@@ -34,6 +34,7 @@ vaddr,name
 001406f4,Texture_Load
 00140b38,Graph_RunBoundCmdlist
 00145244,LayoutFactory_Init
+0014d5bc,Cutscene_HandleEntranceTriggers
 0014eb5c,EffectSs_ClearAll
 0014eccc,Audio_SetVolumeSetting
 0014f698,Play_Main
