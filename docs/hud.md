@@ -149,7 +149,11 @@ the markers) with screen-space quads and queues them on `gLayoutDrawManager`'s
 which screen: docs/ui.md "Title and file select", where layouts in queue 4 draw on the touch
 screen). `Graph_DrawTopScreen` (0x110A24) draws the quad queues 0 to 5 among the layout queues: 0
 and 1 around layout queue 0, 2 and 3 before layout queue 1, 4 between layout queues 1 and 2, and 5
-between layout queues 2 and 3. The minimap's batches moved to quad queue 5 did not show, over a
+between layout queues 2 and 3. The scene is drawn after layout queue 0 and quad queue 1 and before quad queue 2
+(`QuadDrawManager_DrawQueue2`, 0x120C20, called from there alone), and the Map screen's map of Termina is drawn with the
+scene: MapScreen_Draw adds its models to `gModelDrawManager.scene`, which is sorted before it is drawn. The scene
+is then seen through the map's camera, but play leaves it out (`paused` 3); where the scene has no map at all ("No Map" in
+the opening's Lost Woods) play is drawn as usual and only a dark quad lies over it (z3d-mods mroom6, mroom7). The minimap's batches moved to quad queue 5 did not show, over a
 layout in queue 2; in queue 4 they show over one in queue 1 (z3d-mods mm-rooms). A batch moved to
 `LAYOUT_DRAW_QUEUE_TOP` after the call, its positions and sizes rescaled, draws on the top screen
 A quad's extent is its four `corners` times `sizes[i]`, turned by the first three floats of each

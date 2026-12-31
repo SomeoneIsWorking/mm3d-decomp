@@ -797,7 +797,7 @@ typedef struct PlayState {
     /* 0xCAAC */ TransitionFade transitionFadeFlash; // drawn by TransitionFade_Draw after the transition
 } PlayState;
 
-// PlayState.paused under Items and Masks, which set it as they open: Play_Draw leaves the world out
+// PlayState.paused under Items, Masks and a Map screen with a map to show, which set it as they open: Play_Draw leaves the world out
 // from 3 to 6 (0x15F574), and the screens' topDim shows the still picture in its place.
 #define PLAY_PAUSED_WORLD 1
 #define PLAY_PAUSED_STILL 3
@@ -1826,6 +1826,21 @@ typedef struct LayoutDrawManager {
     /* 0x3578 */ uint32_t priorities[LAYOUT_DRAW_QUEUE_COUNT][LAYOUT_DRAW_QUEUE_CAPACITY];
 } LayoutDrawManager; // size = 0x6578 (at least)
 
+// The models a frame draws, gathered by the actors' and the screens' draws. ModelList_Accept calls each
+// model's vtable[2] with a visitor, the last model first when its third argument is 1.
+#define MODEL_LIST_CAPACITY 256
+typedef struct ModelList {
+    /* 0x000 */ void** vtable; // [2] ModelList_Accept, [3] a sort by a comparing visitor
+    /* 0x004 */ uint32_t count;
+    /* 0x008 */ void* models[MODEL_LIST_CAPACITY];
+} ModelList; // size = 0x408
+
+typedef struct ModelDrawManager {
+    /* 0x00 */ void** vtable;
+    /* 0x04 */ ModelList* scene; // three: the scene's, sorted, with the Map screen's models among them; the last another view's
+    /* 0x08 */ ModelList* over;  // drawn over layout queue 1: the menus' item model
+} ModelDrawManager; // size = 0x10 (at least)
+
 // Screen-space quads made each frame: quad i is the corners scaled by sizes[i], turned by
 // rotations[i] and moved to positions[i], in its screen's pixels from the top left.
 typedef struct QuadBatch {
@@ -1920,6 +1935,7 @@ extern int16_t gPictographOn; // 0x0068D302
 extern MotionState gMotionState; // 0x006B1DF4
 extern UiLayout* gUiCommonLayouts[UI_LAYOUT_COUNT]; // 0x006B7B8C
 extern LayoutDrawManager gLayoutDrawManager; // 0x0071B000
+extern ModelDrawManager gModelDrawManager; // 0x00727598
 // LayoutManager.cpp's: the layout project rom:/layout/Joker.mfpj and the layouts made from it.
 extern uint8_t gLayoutManager[]; // 0x007CDC9C
 // The touch screen's map in play: the room's two layers, and its markers (the player's arrow).

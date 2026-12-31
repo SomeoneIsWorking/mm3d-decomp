@@ -12,6 +12,7 @@ vaddr,name
 00114898,GyroscopeReader_Reset
 001161b4,Input_ReadTouch
 0011f50c,HomeSign_MakeQuad
+00120c20,QuadDrawManager_DrawQueue2
 00121e08,PadReader_Read
 00121fb0,GyroscopeReader_ReadLocal
 00122678,TouchPanelReader_ReadLatest
@@ -20,6 +21,7 @@ vaddr,name
 00125d7c,UiTitleBar_SetTime
 001262bc,LayoutRenderer_DrawLayout
 00126810,LayoutDrawManager_DrawQueue
+0012c6d0,QuadDrawManager_DrawQueue
 0012e10c,GyroscopeReader_UpdateDirection
 0012e2d8,GyroscopeReader_CalculateAxis
 0012e494,GyroscopeReader_ReviseDirection
@@ -266,6 +268,7 @@ vaddr,name
 005c2a7c,PresentPhotoScreen_Draw
 005d000c,Swkbd_Launch
 005ec198,AnimPlayer_Step
+005eeee4,ModelList_Accept
 005f5120,OcarinaPlayLayout_Close
 005f7dc8,OcarinaListLayout_Close
 005f9d04,PlayActionIcon_Update
