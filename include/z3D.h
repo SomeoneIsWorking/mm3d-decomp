@@ -1764,6 +1764,10 @@ extern void* gSceneCommandHandlers[0x20]; // 0x00692758: int32_t (*)(char* file,
 #define ROOM_MESH_PLACED 2 // entries with an s16 centre and radius before the two models; type 0 has the models alone
 #define CMB_MODEL_SIZE 0x4C // CmbModel_Init's; its first virtual function takes the CMB
 #define CMB_MODEL_OWNED 0x2D
+// The model draws from copies of the CMB's vertices and indices (0x5E1994), made as it takes the
+// file; what is written into the file later does not show.
+#define CMB_MODEL_INDEX_BUFFER 0xC
+#define GL_BUFFER_OBJECT_DATA 0x18 // where the copy is
 #define DRAWN_MODEL_PLACE 0x24 // what ModelScene_Add returns: the translation's column of its 3x4 matrix, floats 0x10 apart
 
 // SaveData.upgrades: the wallet, 0 holds 99 rupees and 1 holds 200.
