@@ -42,7 +42,8 @@ with its bit (read from 0x1E145C).
 
 ## Notes
 The message object (`gMessageObject`, a pointer at 0x6B3724) holds the ocarina mode at
-`MESSAGE_OCARINA_MODE` (+0x42C): 0xD in free play (live, ctl-mm4).
+`MESSAGE_OCARINA_MODE` (+0x42C): 0xD in free play (live, ctl-mm4). In a lesson it is 0x19 as the
+teacher is about to play and 0x1A while they play; from 0x1B on the player repeats it.
 
 The pad update (0x116658) ORs `gPadInjected` (0x72A0DC) into the pad's held word and clears it,
 then maps the held word to notes (read). Live (ctl-mm7): a note's pad button written there once a

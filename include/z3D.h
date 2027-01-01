@@ -1548,6 +1548,9 @@ typedef struct MessagePrinter {
 // with its name (0x13 to 0x16), then 0x17 and 0x18 end the ocarina and let the song act.
 #define MESSAGE_OCARINA_MODE_PLAY_BACK 0x13
 #define MESSAGE_OCARINA_MODE_PLAYED_BACK 0x17
+// A lesson: the teacher is about to play, and plays; from 0x1B on the player repeats it.
+#define MESSAGE_OCARINA_MODE_TEACHER 0x19
+#define MESSAGE_OCARINA_MODE_TEACHER_PLAYS 0x1A
 #define MESSAGE_PLAY 0x444 // PlayState*
 // Offsets in PlayState of the message part's ocarina words, u16 each.
 #define PLAY_OCARINA_SONG 0x8364 // OCARINA_SONG_*, the song played
