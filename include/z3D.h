@@ -683,6 +683,7 @@ typedef struct SaveWriter {
 #define ENTRANCE_SCENE_TOWN_FIRST 0x69
 #define ENTRANCE_SCENE_TOWN_LAST 0x6D
 #define ENTRANCE_SPAWN_SHIFT 4
+#define ENTRANCE_SPAWN_MASK 0x1F // after the shift
 
 // Where an entrance leads: the scene (gSceneTable's index; negative for some, whose absolute
 // value is the scene) and its spawn (docs/save.md "Entrances").
@@ -1645,15 +1646,74 @@ extern SceneEntranceTableEntry gSceneEntranceTable[ENTRANCE_SCENE_COUNT]; // 0x0
 // FileJob_Delete, which leaves the file.
 extern char gFileJobs[]; // 0x006F8178
 extern char gGameHeap[]; // 0x0072F7F0: Heap_Alloc(heap, size, tag), Heap_Free(heap, memory)
+// A freed file stays as a cache (its block's count at -0x14 is 0) until an allocation finds no
+// place: then Heap_ReclaimUnused(heap, size) fills the unused ones with 0xDE one after another until
+// one of `size` is free. Under the lock below.
+#define HEAP_LOCK 0x58 // Lock *: Lock_Enter, Lock_Leave
 #define FILE_JOB_RESULT 0x8 // s32, negative for a file not read
 #define FILE_JOB_KEY 0xC // FILE_JOB_KEY_ROOM | room << 20 | scene for a room
 #define FILE_JOB_KEY_ROOM 0x30000000
 #define FILE_JOB_DONE 0x18 // s8
 #define FILE_JOB_DATA 0x14 // the file, on gGameHeap
+// What a scene's start puts in PlayState and its commands change (docs/formats/scene_files.md "A scene
+// put in play beside another").
+#define PLAY_ARENA 0x114 // the collision takes its memory down from PLAY_ARENA_TAIL
+#define PLAY_ARENA_TAIL 0x120
+#define PLAY_SCENE_FILE 0x154
+#define PLAY_SCENE_ARCHIVE_FILE 0x158 // its _info.gar
+#define PLAY_SCENE_ARCHIVE 0x15C // Archive_Init's
+#define ARCHIVE_SIZE 0x9C
+#define PLAY_ACTOR_COUNT 0xC4CC // s16: the actor update starts as many of the list and negates it
+#define PLAY_ACTOR_LIST 0xC4DC // ACTOR_ENTRY_SIZE each
+#define PLAY_SPAWN 0xC858 // u8
+// The scene's lists, emptied as a scene starts since not every file has a command for each.
+#define PLAY_CUTSCENE_COUNT 0x2428 // u8, of command 0x17; the list is at 0x2698
+#define PLAY_DOOR_COUNT 0xC424 // u8, the transition actors of command 0x0E; the list is at 0xC428
+#define PLAY_LINK_ENTRY 0xC4D8 // ACTOR_ENTRY_SIZE, where the scene's spawn puts Link (command 0x00)
+#define PLAY_ENTRANCES 0xC4E4 // command 0x06's: u8 spawn and room by PLAY_SPAWN
+#define PLAY_PATHS 0xC4EC // command 0x0D's, 8 bytes each
+#define PLAY_SCENE_PATHS 0xCABC // SceneTableEntry.infoPath of the scene
+#define PLAY_STARTING 0xCCA4 // s32, raised while a start runs scene commands: what they load comes in by jobs
+// u8 each, set by an actor there is only one of as it starts: another one goes at once. Kafei
+// (En_Test3) has 0xCD4E, who turns night into day (En_Test4) 0xCD5E. All 0 as a scene starts.
+#define PLAY_ONLY_ONES 0xCD4C
+#define PLAY_ONLY_ONES_SIZE 0x14
+#define COLLISION_SIZE 0x1600 // the whole of PLAY_COLLISION, its lists in the arena
+#define FILE_JOB_SIZE 0x10 // of the file
+#define FILE_JOB_KEY_OBJECT 0x40000000 // | id
+extern char gObjectTable[]; // 0x006927E4: each object's path, OBJECT_PATH_SIZE each
+#define OBJECT_PATH_SIZE 0x34
+#define OBJECT_ENTRY_DATA 0x4 // in ObjectEntry
+#define OBJECT_ENTRY_FILE_SIZE 0x8
+#define OBJECT_ENTRY_JOB 0xC // while its file loads
+#define OBJECT_ENTRY_ARCHIVE 0x10 // ARCHIVE_SIZE
+extern void* gSceneCommandHandlers[0x20]; // 0x00692758: int32_t (*)(char* file, PlayState*, char* command)
+#define SCENE_COMMAND_COLLISION 0x03
+#define SCENE_COMMAND_KEEP 0x07 // +4 the object every person of the scene may use, 0 for none
+#define OBJECT_FIELD_KEEP 2
+#define SCENE_COMMAND_OBJECTS 0x0B // +1 the count, +4 s16 ids
+#define OBJECT_CTX_PERSISTENT 0x1 // u8: the first slots, which no room's list changes
+#define ACTOR_OBJECT_SLOT 0x1E // s8
+#define ACTOR_ENTRY_SIZE 0x10 // a room's list, command 1: s16 id and flags first
+#define SCENE_COMMAND_ACTORS 0x01 // +1 the count
+#define ACTOR_ENTRY_ID_MASK 0x1FFF
+// ActorContext's flags of the scene in play, and where CommonData keeps each scene's.
+#define ACTOR_CTX_HALF_DAY 0xC // u16: the half day the last list was started for; whoever is also there then is not started again
+#define ACTOR_CTX_SWITCHES 0x244 // u32[4], the last two gone with the scene
+#define ACTOR_CTX_CHESTS 0x254
+#define ACTOR_CTX_CLEARED 0x258
+#define ACTOR_CTX_CLEARED_TEMP 0x25C
+#define ACTOR_CTX_COLLECTED 0x260 // u32[4], the last three gone with the scene
+#define ACTOR_CTX_TARGET_PLACE 0x120 // Vec3f, where Tatl hovers
+#define COMMON_SCENE_FLAGS 0x13764 // by Play_GetOriginalSceneNum
+#define SCENE_FLAGS_SIZE 0x14 // u32 chests, switches[2], cleared, collected
+#define CAMERA_PLAYER_PLACE 0xA8 // PosRot, where he was at the camera's last update
 // PlayState's rooms, 0x64 bytes each: the one in play at +0xC260, the one gone through last after it.
 // Play_Draw draws and lights both (Room_Draw), whether the second has a number or not; Room_Release
 // empties one and frees it two updates on. A scene of one room leaves the second empty.
 #define PLAY_PREV_ROOM 0xC2C4
+#define ROOM_SIZE 0x64
+#define ROOM_MESH 0xC // the mesh command's header
 #define ROOM_MODEL_COUNT 0x7 // u8; there is place for one model
 #define ROOM_FILE 0x10
 #define ROOM_MODEL 0x14

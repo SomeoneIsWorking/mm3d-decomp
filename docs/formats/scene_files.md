@@ -107,3 +107,19 @@ Until the change is finished (0x227D64) both rooms are drawn.
   loops light both. A model put into the last room's place in a scene of one room is drawn and freed by the game (seen in Clock Town, 1.1).
 - A room taken out keeps its models and file for two more updates (the lists at +0xC344 on) before they are freed; `Play_Destroy` frees them at once.
 - `Play_Destroy` (0x14C83C) deletes a room's job still running with `FileJob_Delete`.
+
+### A scene put in play beside another
+What a scene's start leaves in `PlayState`, and how each part can be changed while play goes on (used for Clock Town's sections):
+- Its commands are run by `gSceneCommandHandlers` (0x692758), which make a command's offset an address once and mark the command, so a file's can be run
+  again. Spawns (00) add Link and the kept objects and 03 makes the ground; the others only set pointers and bytes. 1C asks for the map's pictures by a job
+  while `PLAY_STARTING` is raised, and reads them at once otherwise.
+- The ground (`BgCheck_Allocate`) needs of `PlayState` only the scene's number and the arena at +0x114, so it can be made for a scene not in play.
+  Everything about it is in the 0x1600 bytes at +0xAB0 and the memory they point to.
+- `Play_SaveSceneFlags` (0x18EC98) keeps the scene's flags; `Actor_InitContext` (0x14CBF8) reads them back.
+- Not every file has every command, and the start empties what may be left out: the doors' count (`PLAY_DOOR_COUNT`; North Clock Town has none), the
+  cutscenes' (`PLAY_CUTSCENE_COUNT`; the Laundry Pool has none), and the marks at `PLAY_ONLY_ONES`.
+- The actor update starts the whole of `PLAY_ACTOR_LIST` at once, and skips who was there in `ACTOR_CTX_HALF_DAY` already. To start the list in parts,
+  0 goes there with each.
+- `Actor_RemoveOutsideRooms` (0x23EAF0) ends everyone whose room is neither of the two in play; who has no room (-1) stays.
+- A room's object list (0B, 0x50E4CC) keeps what both lists begin with, in order, and loads all after the first that differs.
+
