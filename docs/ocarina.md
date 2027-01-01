@@ -31,6 +31,20 @@ at the page's origin with its art and touch areas at their own touch pixels. Que
 screen at 0.55 from (4, 4) with Cancel's group at full size, the list's button, a song's cell and
 Cancel were hit-tested where drawn (z3d-mods oc4 to oc6).
 
+The instrument behind the notes is the form's: `MenuOcarina.mfl` in `layout/Joker.Main.Play.Ocarina.gar` has the
+groups `img_ocarina_g`, `img_drum_g`, `img_guitar_g` and `img_trumpet_g`, each a few panes (`img_*_pane00` on) cut from
+`menu_ocarina_parts01` (512x256). A picture pane's record is a u16 type (6), a u16 length (0x2C), then floats: x, y, z,
+width and height on the 320x240 page, and the texture's left, top, width and height as shares of the sheet; a negative
+width is a mirrored pane, whose left is then its right edge (read from the file; put together that way, the four
+instruments come out whole).
+
+| Instrument | On the page (x, y, w, h) |
+|---|---|
+| ocarina | 34, 56, 252, 148 |
+| drums | 24, 56, 272, 136 |
+| guitar | 32, 40, 252, 164 |
+| pipes | 40, 44, 240, 172 |
+
 The list's fourteen entries are Time, Healing, Epona's, Soaring, Storms; the Sonata, the Goron
 Lullaby, its intro, the New Wave, the Elegy; the Oath, the Inverted Song of Time, the Song of
 Double Time and the scarecrow's. `gOcarinaListSongs` (0x620D64) holds each entry's row of the
