@@ -30,6 +30,7 @@ vaddr,name
 00133908,GzfFont_Init
 00134d78,LayoutRenderer_SetView
 00134fe0,LayoutRenderer_SetProjection
+00138954,Cutscene_InitContext
 00138e9c,EffectSs_InitInfo
 0013be50,UiLayout_FindWidget
 001404a0,Sound_SetOutputMode

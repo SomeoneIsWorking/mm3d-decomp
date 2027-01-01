@@ -1678,6 +1678,15 @@ extern char gGameHeap[]; // 0x0072F7F0: Heap_Alloc(heap, size, tag), Heap_Free(h
 // (En_Test3) has 0xCD4E, who turns night into day (En_Test4) 0xCD5E. All 0 as a scene starts.
 #define PLAY_ONLY_ONES 0xCD4C
 #define PLAY_ONLY_ONES_SIZE 0x14
+// u8, set as it starts by someone of South Clock Town (0x431A84) for another (0x2BA794), and 0 as a
+// scene starts. Not all around it is: 0xCD86, 0xCDA2, 0xCDA6, 0xCDDA and 0xCDEA start as other values.
+#define PLAY_OTHER_IS_THERE 0xCD84
+// u32 each, two kinds of people who count themselves as they start (0x3624FC, 0x39DA40): a u16 number
+// and a u8 that is 1 until the first. What they are as a scene starts.
+#define PLAY_COUNTED_ONES 0xCD94
+#define PLAY_COUNTED_ONES_START 0x00010000 // the number first
+#define PLAY_COUNTED_OTHERS 0xCD98
+#define PLAY_COUNTED_OTHERS_START 0x00000001 // the u8 first
 #define COLLISION_SIZE 0x1600 // the whole of PLAY_COLLISION, its lists in the arena
 #define FILE_JOB_SIZE 0x10 // of the file
 #define FILE_JOB_KEY_OBJECT 0x40000000 // | id
