@@ -125,6 +125,7 @@ vaddr,name
 001ca7bc,ScheduleData_StepDone
 001d0fc4,MessageWindow_SetText
 001d1b6c,MessageWindow_StartPrinter
+001d2144,Player_PlaySfx
 001d2ec8,Player_SetAction
 001d4614,Archive_Init
 001d8388,MessagePrinter_Update
@@ -137,13 +138,18 @@ vaddr,name
 001df978,Heap_Alloc
 001e0f6c,SurfaceType_GetConveyorSpeed
 001e11ac,UiWidget_SetVisible
+001e11e8,Sfx_Stop
 001e456c,Archive_Destroy
 001e9da8,Player_ActionElegy
+001eb06c,Player_ActionFormChange
+001ec17c,Player_ActionFormChangeEnd
 001ecc48,WaterBox_GetSurface
 001ee25c,Camera_FreeCameraOn
 001ee4b4,ModelScene_Remove
 001ef018,Message_CloseTextbox
+001ef428,MotionBlur_Stop
 001f1108,Room_FinishRequest
+001f17d0,Player_UpdateFormChange
 001f1990,FileJobs_Submit
 001f19e8,ModelScene_Get
 001f3b68,CutsceneManager_GetCurrent
@@ -353,6 +359,8 @@ vaddr,name
 006890ec,gMinimapQuads
 0068d302,gPictographOn
 0068d540,gPlayDrawCameraHold
+0068d8e8,gFormSeenFlags
+0068d988,gPlayerAgeProperties
 00692758,gSceneCommandHandlers
 006927e4,gObjectTable
 0069b340,gSceneTable

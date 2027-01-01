@@ -125,6 +125,7 @@
 #define TATL_CALL_WORDS 0x2A // she has words of her own: the red fairy
 #define TATL_CALL_TARGET 0x2B // she knows the target: the blue one
 #define TATL_CALL_HINT 0x34 // messages 0x276 and 0x5205: the yellow one
+#define PLAYER_FORM_FIERCE_DEITY 0
 #define PLAYER_FORM_GORON 1
 #define PLAYER_FORM_ZORA 2
 #define PLAYER_FORM_DEKU 3
@@ -1758,6 +1759,11 @@ extern void* gSceneCommandHandlers[0x20]; // 0x00692758: int32_t (*)(char* file,
 #define ROOM_FILE 0x10
 #define ROOM_MODEL 0x14
 #define ROOM_DRAWN 0x18 // ModelScene_Add's
+// What a model has in its room, from ROOM_MODEL: the two above and, from +0xC, five lists of animation
+// players, each a u16 count and the players. Room_Release gives all of it to PlayState's queue and
+// empties only the two here; Room_InitAnims empties the players and not the counts, and in a scene
+// without animations makes no lists, so a count left there is then one of no players.
+#define ROOM_MODEL_SIZE 0x44
 // A model file (CMB, version 10), its chunks by their offsets in it. A room in play has its offsets
 // made addresses; one just read has them as they are here.
 #define CMB_SKELETON_MESHES 0x34
@@ -1926,6 +1932,10 @@ typedef struct PadStatus {
 
 // The game's settings registers, as the N64 game's gRegEditor.
 extern void* gRegs; // 0x66889C
+// The game's fill of the whole screen: s16, what the alpha goes up or down by an update, 0 for none; then
+// red, green, blue, and its alpha to 255.
+#define REG_FILL_SCREEN 0x454
+#define REG_FILL_SCREEN_ALPHA 0x45C
 #define REG_TIME_SPEED 0x32 // the clock's units a tick, 2 in play; SaveData.timeSpeedOffset is added
 #define TIME_SPEED_INVERTED -1 // SaveData.timeSpeedOffset after the Inverted Song of Time
 
@@ -2318,6 +2328,21 @@ extern int32_t gBoss02Values[]; // 0x0065EBC0
 // Player_SetAction clears the sword's state when it takes Link out of Player_ActionShield, in which
 // he stabs; the N64 game left it (its Infinite Sword Glitch).
 #define PLAYER_ACTION 0xE14
+// A transformation mask put on or taken off (docs/actors.md "Link").
+#define ACTOR_UPDATE 0x140 // ActorFunc; Player_UpdateFormChange while the form's object changes
+#define ACTOR_DRAW 0x144
+#define PLAYER_ACTION_STEP 0x11E4C // s8, N64's av1
+#define PLAYER_AGE_PROPERTIES 0x11DAC // the entry of gPlayerAgeProperties for his form
+extern char gPlayerAgeProperties[]; // 0x0068D988, by PLAYER_FORM_*
+#define PLAYER_AGE_SIZE 0x140
+#define PLAYER_AGE_SWIM 0x28 // float: how deep he lies in the water
+// By PLAYER_FORM_*, whose change has been seen: the weekEventReg byte in the upper half, its bit in the
+// lower. The game's own skip (A, B, X or Y from the 7th update) wants it for a mask put on.
+extern unsigned short gFormSeenFlags[]; // 0x0068D8E8
+#define SFX_MASK_ON_VOICE 0x10001AB
+#define SFX_MASK_ON_SCREAM 0x100023F
+#define SFX_MASK_OFF_VOICE 0x10001A5
+#define SFX_FORM_FLASH 0x10007BB
 // The cutscene manager's own state: the scene of an actor's that runs (s16, -1 for none), whose camera
 // is `PlayState.activeCamera`. Made anew with a scene's cutscene list, it forgets one under way, and no
 // one gives the main camera back then.
