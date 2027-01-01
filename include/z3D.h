@@ -1576,6 +1576,9 @@ typedef struct MessagePrinter {
 #define COLLISION_VERTEX_MASK 0x1FFF
 #define COLLISION_POLYGON_SIZE 0x14
 #define COLLISION_SCENE_BODY 0x32 // N64's BGCHECK_SCENE: the scene's own polygons, by BgCheck_GetExitIndex
+// SurfaceType_GetConveyorSpeed(context, polygon, body), 0 for none and up to 3, is bits 18 to 20 of a
+// surface type's second word, the direction the six above. The ground of most exits pushes toward its
+// exit at 3 (the player's push is the float at +0x11EEC).
 #define COLLISION_POLYGON_CORNERS 0x2 // u16[3], flags over the mask
 #define COLLISION_POLYGON_NORMAL 0x8 // s16[3]
 #define COLLISION_POLYGON_DISTANCE 0x10 // float
@@ -1647,11 +1650,40 @@ extern char gGameHeap[]; // 0x0072F7F0: Heap_Alloc(heap, size, tag), Heap_Free(h
 #define FILE_JOB_KEY_ROOM 0x30000000
 #define FILE_JOB_DONE 0x18 // s8
 #define FILE_JOB_DATA 0x14 // the file, on gGameHeap
+// PlayState's rooms, 0x64 bytes each: the one in play at +0xC260, the one gone through last after it.
+// Play_Draw draws and lights both (Room_Draw), whether the second has a number or not; Room_Release
+// empties one and frees it two updates on. A scene of one room leaves the second empty.
+#define PLAY_PREV_ROOM 0xC2C4
+#define ROOM_MODEL_COUNT 0x7 // u8; there is place for one model
+#define ROOM_FILE 0x10
+#define ROOM_MODEL 0x14
+#define ROOM_DRAWN 0x18 // ModelScene_Add's
+// A model file (CMB, version 10), its chunks by their offsets in it. A room in play has its offsets
+// made addresses; one just read has them as they are here.
+#define CMB_SKELETON_MESHES 0x34
+#define CMB_VERTICES 0x3C
+#define CMB_INDICES 0x40
+#define CMB_COUNT 0x8 // of a chunk's entries
+#define CMB_SHAPES 0xC // in the skeleton meshes, from their start
+#define CMB_POSITIONS 0x10 // in the vertices, from their start
+#define CMB_SHAPE_TABLE 0x10 // u16 each, from the shapes' start
+#define CMB_SHAPE_SETS 0x8 // u16
+#define CMB_SHAPE_POSITIONS 0x24 // in bytes, into the positions
+#define CMB_SHAPE_POSITION_SCALE 0x28 // float
+#define CMB_SHAPE_POSITION_TYPE 0x2C // u16, GL's
+#define CMB_SHAPE_SET_TABLE 0x124 // u16 each, from the shape's start
+#define CMB_SET_PRIMITIVE 0x14 // from the set's start
+#define CMB_PRIMITIVE_TYPE 0x10 // u16, GL's
+#define CMB_PRIMITIVE_COUNT 0x14 // u16, of indices
+#define CMB_PRIMITIVE_FIRST 0x16 // u16, in pairs of bytes into the indices
+#define GL_TYPE_FLOAT 0x1406
+#define GL_TYPE_UNSIGNED_SHORT 0x1403
 // Room files: commands from ROOM_BASE on, which their offsets count from.
 #define ROOM_BASE 0x10
 #define ROOM_COMMAND_SIZE 0x8
 #define ROOM_COMMAND_MESH 0x0A // +4 the mesh header: u8 type, u8 entries, +4 the entries
 #define ROOM_COMMAND_END 0x14
+#define ROOM_MESH_PLACE 0x8
 #define ROOM_MESH_PLACED 2 // entries with an s16 centre and radius before the two models; type 0 has the models alone
 #define CMB_MODEL_SIZE 0x4C // CmbModel_Init's; its first virtual function takes the CMB
 #define CMB_MODEL_OWNED 0x2D

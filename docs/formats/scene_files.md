@@ -102,6 +102,8 @@ asked for first, and the fifth step asks for the spawn's room and sleeps until i
 Until the change is finished (0x227D64) both rooms are drawn.
 - A file job is `FileJob_Create` (path copied), a key at +0xC, `FileJobs_Submit`; done at +0x18, the file at +0x14, a negative +8 for none.
 - The mesh command (0x50C808) gives each model to `Room_AddModel` (0x4DD3F0): a `CmbModel` is made from the CMB, `ModelScene_Add` puts it
-  in the picture and the entry's centre is the translation at +0x24, +0x34 and +0x44 of what that returns. It stays drawn until `ModelScene_Remove`.
+  in the picture and the entry's centre is the translation at +0x24, +0x34 and +0x44 of what that returns.
+- That alone shows nothing: `Play_Draw` calls `Room_Draw` (0x177DE4) for the room in play and the last one each frame, and two more
+  loops light both. A model put into the last room's place in a scene of one room is drawn and freed by the game (seen in Clock Town, 1.1).
 - A room taken out keeps its models and file for two more updates (the lists at +0xC344 on) before they are freed; `Play_Destroy` frees them at once.
 - `Play_Destroy` (0x14C83C) deletes a room's job still running with `FileJob_Delete`.

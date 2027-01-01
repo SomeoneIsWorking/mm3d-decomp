@@ -70,6 +70,7 @@ vaddr,name
 00175a00,Object_UpdateEntries
 00175be4,func_00175BE4
 00177b9c,Object_AllLoaded
+00177de4,Room_Draw
 00179ae8,func_00179AE8
 0017d9d4,CmbModel_Destroy
 0017ebd8,MessageMgr_DrawWindow
@@ -120,6 +121,7 @@ vaddr,name
 001db048,Inventory_SlotAmmoIndex
 001de364,FileJob_Delete
 001dfb88,Heap_Alloc
+001e117c,SurfaceType_GetConveyorSpeed
 001e13bc,UiWidget_SetVisible
 001e9fb8,Player_ActionElegy
 001ece58,WaterBox_GetSurface
@@ -143,6 +145,7 @@ vaddr,name
 00203360,CutsceneManager_Start
 0020441c,Player_SetCsAction
 00204640,Player_Update
+0020aac8,ModelScene_Draw
 0020abec,FileJob_Create
 0020e894,Inventory_ChangeAmmo
 0020ea14,CutsceneManager_Stop
@@ -175,6 +178,7 @@ vaddr,name
 00229470,Math_CosS
 002294a8,Math_SinS
 0022a6d8,Actor_Kill
+0022e3c8,Room_Release
 00231038,Player_StepGetItem
 0025436c,Boss03_Intro
 00263410,Boss02_IntroScene
