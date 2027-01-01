@@ -84,8 +84,16 @@ The number is the word's cell in `hud_patrs00_action_text.ctxb`: cells of 64x18 
 Attack, Check, Barrier, Return, Open, Jump, Select, Dive, Faster; 9 Throw, Roll, Climb, Drop,
 Down, Save, Speak, Next, Grab; 18 Cancel, Put Away, Reel, Info, Soar, Snap, Explode, Dance,
 March; 27 Curl, Surface, Swim, Punch, Pound, Hook, Shoot, Snap, Proceed; 36 Dive, Stop
-(`DO_ACTION_WORDS` 38). Numbers 27 to 34 go through a second pane of the icon; what 0x30 to
-0x33 draw was not seen.
+but a number is its cell only up to 26 (`DO_ACTION_WORDS`). Numbers 27 to 34 are N64's digits and go
+through a second pane of the icon; 35 (`DO_ACTION_CURL`) to 41 are cells 27 to 33, as N64's are Curl,
+Surface, Swim, Punch, Pound, Hook and Shoot and as Link's code sets them (a Goron's A 35, his B 38, or 39
+curled up). 0x33 (`DO_ACTION_ROLL`,
+while he runs: seen live) is drawn from cell 10, Roll, whose own number means no word; what 0x30 to
+0x32 draw was not seen.
+
+Link's word is chosen in 0x218644. Standing with nothing to do, the button turns `PLAYER_STATE2_TATL_OUT`
+over (0x1EA6F4): the word is Put Away while she is out or he holds a weapon, once that has been so for 20
+updates, and none while she is not.
 
 ## The B button
 `PlayBActionIcon_Update` (0x5FA3F8, `PlayHud.bActionIcon`) runs the B button, read from its code:
@@ -95,7 +103,7 @@ March; 27 Curl, Surface, Swim, Punch, Pound, Hook, Shoot, Snap, Proceed; 36 Dive
 - a word, `bButtonDoAction`, while `bButtonDoActionActive` is set, `unk_865A` is 0 and B's item is
   a sword (0x4D to 0x4F), the Deku Nut, 0x5C or none. Player code compares the word with 24
   Explode, 25 Dance and 26 March for the Blast, Kamaro's and Bremen masks (0x219280). Deku Link with
-  magic has it set with 41, which the sheet has no word for (seen live);
+  magic has it set with 41, Shoot (seen live);
 - else the item on B with a count (`textNum` 54), while the item is one and Link rides
   (`PLAYER_STATE1_RIDING`), or weekEventReg[8] has bit 0, or `bButtonAmmoPlusOne` is 2 or more, or
   the item is 0x5C. The count is `minigameAmmo` while `CommonData.minigameStatus` is 1, else

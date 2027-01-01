@@ -141,6 +141,7 @@ vaddr,name
 001e11e8,Sfx_Stop
 001e456c,Archive_Destroy
 001e9da8,Player_ActionElegy
+001eae68,Player_StepFormChange
 001eb06c,Player_ActionFormChange
 001ec17c,Player_ActionFormChangeEnd
 001ecc48,WaterBox_GetSurface
@@ -158,6 +159,7 @@ vaddr,name
 001f55cc,Object_GetSlot
 001f57b8,Motion_Get
 001f74f8,Player_ActionGoronRoll
+001fc924,Player_ActionIdle
 001fd6f4,ModelScene_Add
 001fe904,SkelAnime_DrawOpa
 001ff708,Player_ActionFastSwim

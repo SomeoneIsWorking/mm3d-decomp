@@ -1823,9 +1823,12 @@ extern void* gSceneCommandHandlers[0x20]; // 0x00692758: int32_t (*)(char* file,
 #define SCENE_STONE_TOWER_TEMPLE_INVERTED 0x18
 #define UPGRADE_LEVELS 4
 // PlayState.aButtonDoAction: a word cell of the action sheet, or none (docs/hud.md).
-#define DO_ACTION_NONE 10
-#define DO_ACTION_WORDS 38
-#define DO_ACTION_BUBBLE 41 // Deku Link's B with magic; the sheet has no word for it
+#define DO_ACTION_NONE 10 // its cell is Roll's
+#define DO_ACTION_PUT_AWAY 19
+#define DO_ACTION_ROLL 51 // drawn from cell 10
+#define DO_ACTION_WORDS 27 // their number is their cell
+#define DO_ACTION_CURL 35 // from here on cell 27 on: Curl, Surface, Swim, Punch, Pound, Hook, Shoot
+#define DO_ACTION_BUBBLE 41 // Shoot: Deku Link's B with magic
 #define BUTTON_ENABLED 0
 #define BUTTON_DISABLED 0xFF
 
@@ -1935,6 +1938,9 @@ extern void* gRegs; // 0x66889C
 // The game's fill of the whole screen: s16, what the alpha goes up or down by an update, 0 for none; then
 // red, green, blue, and its alpha to 255.
 #define REG_FILL_SCREEN 0x454
+#define REG_FILL_SCREEN_RED 0x456
+#define REG_FILL_SCREEN_GREEN 0x458
+#define REG_FILL_SCREEN_BLUE 0x45A
 #define REG_FILL_SCREEN_ALPHA 0x45C
 #define REG_TIME_SPEED 0x32 // the clock's units a tick, 2 in play; SaveData.timeSpeedOffset is added
 #define TIME_SPEED_INVERTED -1 // SaveData.timeSpeedOffset after the Inverted Song of Time
@@ -2351,6 +2357,7 @@ extern unsigned short gFormSeenFlags[]; // 0x0068D8E8
 #define PLAYER_SWORD_STATE 0x11E3B // s8, N64's meleeWeaponState
 #define PLAYER_STATE_FLAGS_2 0x11DB4 // u32
 #define PLAYER_STATE2_SWORD_OUT 0x20000
+#define PLAYER_STATE2_TATL_OUT 0x100000 // he called her, until he puts her away
 #define PLAYER_STATE1_SWIMMING 0x8000000
 // nnsnd's sound system; it starts with the console's sound setting (config block 0x70001).
 extern uint8_t gSoundSystem[]; // 0x007C1704

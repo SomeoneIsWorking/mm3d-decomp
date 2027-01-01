@@ -136,7 +136,7 @@ live unless a line says so. The offsets are in `include/z3D.h`.
   `Player_AutoJump` (0x1F3DD4) are what their N64 names say. `Player_StepGetItem` (0x231038) plays the fanfare of the
   item he holds up.
 - A transformation mask (South Clock Town, 1.1, watched: 398 frames, 6.6 s). The item sets `SaveData.playerForm`, stops him and
-  gives him `Player_ActionFormChange` (0x1EB27C), which starts the scene's camera, puts the mask on and changes the light. Past 83 steps for
+  gives him `Player_ActionFormChange` (0x1EB27C), whose animation and sounds are `Player_StepFormChange` (0x1EB078) and which starts the scene's camera, puts the mask on and changes the light. Past 83 steps for
   Link, 55 for another form, or from the 7th on A, B, X or Y for a form seen before, it fills the screen (`REG_FILL_SCREEN`); with the
   fill whole it hands his update to `Player_UpdateFormChange` (0x1F19E0) and takes his draw away. That one waits three calls, frees the old
   form's object, asks for the new one's, and once it is read has him start anew (`Player_Init`), in `Player_ActionFormChangeEnd` (0x1EC38C), which
