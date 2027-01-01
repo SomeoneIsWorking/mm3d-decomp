@@ -38,7 +38,21 @@ on it; the vanilla 1.1 code was not run (our addresses are for Project Restorati
 `world.rot`'s (-16117 against -16118 standing in South Clock Town). The draw places each actor's
 model by `world.pos` and `shape.rot` as they stand when it runs: a replay of the draw with both
 written between two ticks draws Link turned between them (z3d-mods run mm-act-on, crops
-`on-vs-off-link-36-47.png`). Actor_Draw itself is not found in this build yet.
+`on-vs-off-link-36-47.png`). The function is
+`Actor_Draw` (0x1829A4): it adds `shape.yOffset` (+0xC8) times `scale.y` to the height, as OoT3D's.
+
+## The player's drawn height
+Two floats in the model's units say how far the player is drawn from where he stands: +0x11E18 (N64's
+`unk_ABC`) for his model alone, and +0x11E1C (`unk_AC0`), which `Actor_GetWorldPosShapeRot` (0x1883A4)
+adds times `scale.y` to the place `Camera_Update` takes from him too. `Player_Update` ends (0x20794C) by
+setting `shape.yOffset` to their sum.
+
+The second eases him over steps in the floor. His collision step (0x1ED164) takes each tick's change of
+`world.pos.y` from it, within 1000 either way, so he is drawn where he was; the next `Player_Update`
+starts (+0xBC) by stepping it back to 0 with `Math_StepToF`, by his speed times 100 to 900 and at least
+300. The end of the update clears it unless he stands on the scene's own ground (`bgCheckFlags` has 0x1
+and not 0x2, `floorBgId` is 0x32). Running at 5.5 over steps 8 high, one each third tick, he is drawn
+rising 0, 3.7 and 3.7, and 0.7 with the next. `Player_Update` updates Kafei too, who has his own two.
 
 ## Skeletons
 `SkelAnime_DrawOpa` (0x1FEB14, 315 call sites) is OoT3D's: it queues the skeleton's model in a
@@ -121,3 +135,17 @@ live unless a line says so. The offsets are in `include/z3D.h`.
 - `Player_ActionGoronRoll` (0x1F7708), `Player_ActionFastSwim` (0x1FF918), `Player_TryFastSwim` (0x220EA0) and
   `Player_AutoJump` (0x1F3DD4) are what their N64 names say. `Player_StepGetItem` (0x231038) plays the fanfare of the
   item he holds up.
+
+## Day and night
+One actor of a scene watches for 6:00 and 18:00: N64's En_Test4, id 0xF5 (its profile's table of the two
+times is just after it). `EnTest4_Init` (0x3A8DD8) keeps the ids of its two scenes for the cutscene
+manager at play + 0xCD58: nightfall's, its own `Actor.csId`, and dawn's, the one chained to that; both
+are -1 where `csId` is. Its step (0x58AE88) compares the clock with the line for what comes next (+0x1F8:
+0 night, 1 day to come as the init sets them) and, once over it:
+
+- at 18:00 with a scene, starts that (0x317E30, then 0x3858D0 until the scene's length, at least
+  90 ticks, is over);
+- at 6:00 with a scene, makes the scene start again, whose actor then plays dawn's;
+- without one (or with `actorCtx.flags` 0x2), turns the day, the sky and the people over where he stands,
+  and sounds the bell. So do the scenes that were made without them;
+- at 6:00 of the last day, the moon falls, whichever it is.

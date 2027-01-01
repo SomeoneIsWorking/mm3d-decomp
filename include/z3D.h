@@ -458,7 +458,9 @@ typedef struct PosRot {
 // How an actor's model is placed (docs/actors.md); the N64 game's ActorShape, as far as it is read.
 typedef struct ActorShape {
     /* 0x0 */ int16_t rot[3]; // the model's rotation; the player's yaw follows world.rot's
-} ActorShape; // size = 0x6 (at least)
+    /* 0x6 */ int16_t face;
+    /* 0x8 */ float yOffset; // times scale.y, added to world.pos.y for the model by Actor_Draw
+} ActorShape; // size = 0xC (at least)
 
 // The start of every actor (docs/actors.md); the names are the N64 game's.
 #define ACTOR_PLAYER 0 // Actor.id
@@ -471,7 +473,8 @@ typedef struct Actor {
     /* 0x008 */ PosRot home;
     /* 0x01C */ char unk_01C[0x8];
     /* 0x024 */ PosRot world;
-    /* 0x038 */ char unk_038[0x4];
+    /* 0x038 */ int8_t csId; // its first scene of the cutscene manager's, or -1
+    /* 0x039 */ char unk_039[0x3];
     /* 0x03C */ PosRot focus;
     /* 0x050 */ char unk_050[0x8];
     /* 0x058 */ Vec3f scale;
@@ -479,9 +482,15 @@ typedef struct Actor {
     /* 0x070 */ float speed;
     /* 0x074 */ float gravity;
     /* 0x078 */ float terminalVelocity;
-    /* 0x07C */ char unk_07C[0x44];
+    /* 0x07C */ void* wallPoly;
+    /* 0x080 */ void* floorPoly; // the CollisionPoly under it
+    /* 0x084 */ uint8_t wallBgId;
+    /* 0x085 */ uint8_t floorBgId; // COLLISION_SCENE_BODY, or the dynamic one's
+    /* 0x086 */ char unk_086[0x2];
+    /* 0x088 */ float floorHeight;
+    /* 0x08C */ char unk_08C[0x34];
     /* 0x0C0 */ ActorShape shape;
-    /* 0x0C6 */ char unk_0C6[0x46];
+    /* 0x0CC */ char unk_0CC[0x40];
     /* 0x10C */ Vec3f prevPos; // world.pos before this frame's update
     /* 0x118 */ char unk_118[0x2];
     /* 0x11A */ uint16_t textId; // the message a check or a talk opens
@@ -838,6 +847,8 @@ typedef struct PlayState {
 // Player_Update's camera mode for flags3 PLAYER_STATE3_DEKU_FLOWER, from its start: the store that
 // puts CAM_MODE_DEKU_FLOWER over the free camera (docs/camera.md "The mode the player asks for").
 #define PLAYER_UPDATE_FLOWER_OVER_FREE 0x273C
+// Its Math_StepToF of PLAYER_STEP_HEIGHT to 0 (docs/actors.md "The player's drawn height").
+#define PLAYER_UPDATE_STEP_HEIGHT_FADE 0xBC
 // Target_Draw's turn of the arrow (docs/actors.md "The target arrow"), from its start: its call of
 // Matrix_RotateY with the angle in radians.
 #define TARGET_DRAW_ARROW_TURN_CALL 0x828
@@ -1674,6 +1685,8 @@ extern char gGameHeap[]; // 0x0072F7F0: Heap_Alloc(heap, size, tag), Heap_Free(h
 #define PLAY_PATHS 0xC4EC // command 0x0D's, 8 bytes each
 #define PLAY_SCENE_PATHS 0xCABC // SceneTableEntry.infoPath of the scene
 #define PLAY_STARTING 0xCCA4 // s32, raised while a start runs scene commands: what they load comes in by jobs
+// EnTest4_Init's read of its Actor.csId (docs/actors.md "Day and night").
+#define EN_TEST4_INIT_CS_ID 0x20
 // u8 each, set by an actor there is only one of as it starts: another one goes at once. Kafei
 // (En_Test3) has 0xCD4E, who turns night into day (En_Test4) 0xCD5E. All 0 as a scene starts.
 #define PLAY_ONLY_ONES 0xCD4C
@@ -2079,6 +2092,9 @@ typedef struct MotionState {
 // The player's look in first person and with an aimed item (Player_UpdateLook).
 #define PLAYER_FORM_NOW 0x1FF // u8, PLAYER_FORM_*
 #define PLAYER_WATER_DEPTH 0x8C // float, how far under the surface he stands
+// How far his model is from where he stands (docs/actors.md "The player's drawn height").
+#define PLAYER_MODEL_HEIGHT 0x11E18 // float, N64's unk_ABC: the model alone
+#define PLAYER_STEP_HEIGHT 0x11E1C // float, N64's unk_AC0: the model and the camera's place for him
 #define PLAYER_SPEED 0x11E30 // float, along the ground
 #define PLAYER_YAW 0x11E34 // s16, N64's currentYaw: the way that speed goes
 #define PLAYER_DEKU_HOPS_LEFT 0x11ECF // u8, DEKU_HOPS on the ground, one less each hop over water

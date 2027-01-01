@@ -85,7 +85,9 @@ vaddr,name
 0017eb24,Message_ParseText
 0017fa04,ExtraPad_Start
 00180b68,Camera_Update
+00182848,Actor_Draw
 00184558,Cutscene_ProcessCommands
+00188248,Actor_GetWorldPosShapeRot
 0018abe8,SaveFile_UpdateWrite
 0018b1b8,Camera_ChangeMode
 0018d8f4,SaveFile_StartWrite
@@ -192,6 +194,7 @@ vaddr,name
 00229260,Math_CosS
 00229298,Math_SinS
 0022a4c8,Actor_Kill
+0022cdfc,Math_StepToF
 0022e1d4,Room_Release
 00230e44,Player_StepGetItem
 00236de8,Actor_SpawnTransitionActors
@@ -225,6 +228,7 @@ vaddr,name
 0034b978,Boss03_Init
 0036de84,Minimap_Draw
 00378078,SkelAnime_DrawOpaEx
+003a8f30,EnTest4_Init
 003f1ba4,CutsceneHandler_RunScript
 0043aaa8,StaticLookup_AddPolyToSSList
 0043e970,SaveFile_StartWriteSlot
