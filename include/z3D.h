@@ -1687,6 +1687,14 @@ extern char gGameHeap[]; // 0x0072F7F0: Heap_Alloc(heap, size, tag), Heap_Free(h
 #define PLAY_COUNTED_ONES_START 0x00010000 // the number first
 #define PLAY_COUNTED_OTHERS 0xCD98
 #define PLAY_COUNTED_OTHERS_START 0x00000001 // the u8 first
+// The prints people leave on sand and snow, each until it has faded: placed as they are made, in
+// the matrix they are drawn with and once more as a place. Up to PlayState.saveWriter.
+#define PLAY_FOOTPRINTS 0x27E0
+#define FOOTPRINT_COUNT 64
+#define FOOTPRINT_SIZE 0x50
+#define FOOTPRINT_MATRIX 0x0 // 3 by 4, the place in each row's last
+#define FOOTPRINT_ACTOR 0x30 // whose it is, 0 for an entry not in use
+#define FOOTPRINT_PLACE 0x34
 #define COLLISION_SIZE 0x1600 // the whole of PLAY_COLLISION, its lists in the arena
 #define FILE_JOB_SIZE 0x10 // of the file
 #define FILE_JOB_KEY_OBJECT 0x40000000 // | id
