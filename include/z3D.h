@@ -2292,6 +2292,10 @@ extern int32_t gBoss02Values[]; // 0x0065EBC0
 // Player_SetAction clears the sword's state when it takes Link out of Player_ActionShield, in which
 // he stabs; the N64 game left it (its Infinite Sword Glitch).
 #define PLAYER_ACTION 0xE14
+// The cutscene manager's own state: the scene of an actor's that runs (s16, -1 for none), whose camera
+// is `PlayState.activeCamera`. Made anew with a scene's cutscene list, it forgets one under way, and no
+// one gives the main camera back then.
+#define CUTSCENE_MANAGER_CS_ID 0x687C14
 #define PLAYER_CS_ID 0x11DCE // s8, N64's csId: the scene his own action started
 #define PLAYER_SWORD_STATE 0x11E3B // s8, N64's meleeWeaponState
 #define PLAYER_STATE_FLAGS_2 0x11DB4 // u32
