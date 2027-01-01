@@ -1702,6 +1702,16 @@ extern char gGameHeap[]; // 0x0072F7F0: Heap_Alloc(heap, size, tag), Heap_Free(h
 #define PLAY_COUNTED_OTHERS_START 0x00000001 // the u8 first
 // The prints people leave on sand and snow, each until it has faded: placed as they are made, in
 // the matrix they are drawn with and once more as a place. Up to PlayState.saveWriter.
+// The scene's lights (command 0x0F): u8 count, and a pointer to that many, one for each time of day
+// and weather, which the time's light is mixed from in each update. Clock Town's sections have 29.
+#define PLAY_LIGHT_COUNT 0x87F4
+#define PLAY_LIGHTS 0x87F8
+#define SCENE_LIGHT_SIZE 0x20
+#define SCENE_LIGHT_TRIPLES 0x15 // s8 or u8 [7][3]: ambient, a second one, towards light 1 (s8), its
+                                 // colour, towards light 2 (s8), its colour, the fog's colour
+#define SCENE_LIGHT_FOG_NEAR 0x16 // u16: how fast lights change in the upper 6 bits, where fog begins below
+#define SCENE_LIGHT_FOG_FAR 0x18 // f32
+#define SCENE_LIGHT_Z_FAR 0x1C // f32
 #define PLAY_FOOTPRINTS 0x27E0
 #define FOOTPRINT_COUNT 64
 #define FOOTPRINT_SIZE 0x50
