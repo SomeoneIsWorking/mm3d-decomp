@@ -83,8 +83,8 @@ The number is the word's cell in `hud_patrs00_action_text.ctxb`: cells of 64x18 
 17 Grab (beside a thrown bomb), 19 Put Away (after aiming), 10 nothing. The sheet's cells: 0
 Attack, Check, Barrier, Return, Open, Jump, Select, Dive, Faster; 9 Throw, Roll, Climb, Drop,
 Down, Save, Speak, Next, Grab; 18 Cancel, Put Away, Reel, Info, Soar, Snap, Explode, Dance,
-March; 27 Curl, Surface, Swim, Punch, Pound, Hook, Shoot, Snap, Proceed; 36 Dive, Stop
-but a number is its cell only up to 26 (`DO_ACTION_WORDS`). Numbers 27 to 34 are N64's digits and go
+March; 27 Curl, Surface, Swim, Punch, Pound, Hook, Shoot, Snap, Proceed; 36 Dive, Stop.
+A number is its cell only up to 26 (`DO_ACTION_WORDS`). Numbers 27 to 34 are N64's digits and go
 through a second pane of the icon; 35 (`DO_ACTION_CURL`) to 41 are cells 27 to 33, as N64's are Curl,
 Surface, Swim, Punch, Pound, Hook and Shoot and as Link's code sets them (a Goron's A 35, his B 38, or 39
 curled up). 0x33 (`DO_ACTION_ROLL`,
