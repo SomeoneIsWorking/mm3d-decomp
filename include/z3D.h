@@ -1575,6 +1575,7 @@ typedef struct MessagePrinter {
 #define COLLISION_POLYGONS 0x1C
 #define COLLISION_VERTEX_MASK 0x1FFF
 #define COLLISION_POLYGON_SIZE 0x14
+#define COLLISION_SCENE_BODY 0x32 // N64's BGCHECK_SCENE: the scene's own polygons, by BgCheck_GetExitIndex
 #define COLLISION_POLYGON_CORNERS 0x2 // u16[3], flags over the mask
 #define COLLISION_POLYGON_NORMAL 0x8 // s16[3]
 #define COLLISION_POLYGON_DISTANCE 0x10 // float
@@ -1635,6 +1636,26 @@ typedef struct SceneTableEntry {
 extern SceneTableEntry gSceneTable[SCENE_TABLE_COUNT]; // 0x0069B340
 // Entrance scenes by entrance >> ENTRANCE_SCENE_SHIFT (docs/save.md "Entrances").
 extern SceneEntranceTableEntry gSceneEntranceTable[ENTRANCE_SCENE_COUNT]; // 0x0069FB44
+
+// A file read in the background (docs/formats/scene_files.md "How a room comes in"): made by
+// FileJob_Create(path), given to gFileJobs by FileJobs_Submit, polled at FILE_JOB_DONE, ended by
+// FileJob_Delete, which leaves the file.
+extern char gFileJobs[]; // 0x006F8178
+extern char gGameHeap[]; // 0x0072F7F0: Heap_Alloc(heap, size, tag), Heap_Free(heap, memory)
+#define FILE_JOB_RESULT 0x8 // s32, negative for a file not read
+#define FILE_JOB_KEY 0xC // FILE_JOB_KEY_ROOM | room << 20 | scene for a room
+#define FILE_JOB_KEY_ROOM 0x30000000
+#define FILE_JOB_DONE 0x18 // s8
+#define FILE_JOB_DATA 0x14 // the file, on gGameHeap
+// Room files: commands from ROOM_BASE on, which their offsets count from.
+#define ROOM_BASE 0x10
+#define ROOM_COMMAND_SIZE 0x8
+#define ROOM_COMMAND_MESH 0x0A // +4 the mesh header: u8 type, u8 entries, +4 the entries
+#define ROOM_COMMAND_END 0x14
+#define ROOM_MESH_PLACED 2 // entries with an s16 centre and radius before the two models; type 0 has the models alone
+#define CMB_MODEL_SIZE 0x4C // CmbModel_Init's; its first virtual function takes the CMB
+#define CMB_MODEL_OWNED 0x2D
+#define DRAWN_MODEL_PLACE 0x24 // what ModelScene_Add returns: the translation's column of its 3x4 matrix, floats 0x10 apart
 
 // SaveData.upgrades: the wallet, 0 holds 99 rupees and 1 holds 200.
 #define UPGRADE_WALLET_SHIFT 12

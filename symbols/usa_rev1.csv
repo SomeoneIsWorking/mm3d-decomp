@@ -21,6 +21,7 @@ vaddr,name
 00125d54,UiTitleBar_SetTime
 00126294,LayoutRenderer_DrawLayout
 001267e8,LayoutDrawManager_DrawQueue
+0012a7ac,Play_Init
 0012c6a8,QuadDrawManager_DrawQueue
 0012e0e4,GyroscopeReader_UpdateDirection
 0012e2b0,GyroscopeReader_CalculateAxis
@@ -31,9 +32,11 @@ vaddr,name
 00138e9c,EffectSs_InitInfo
 0013be50,UiLayout_FindWidget
 001404a0,Sound_SetOutputMode
+00140650,CmbModel_Init
 001406cc,Texture_Load
 00140b10,Graph_RunBoundCmdlist
 00145200,LayoutFactory_Init
+0014c6f4,Play_Destroy
 0014d474,Cutscene_HandleEntranceTriggers
 0014ea14,EffectSs_ClearAll
 0014eb84,Audio_SetVolumeSetting
@@ -68,6 +71,7 @@ vaddr,name
 00175a88,func_00175BE4
 00177a40,Object_AllLoaded
 0017998c,func_00179AE8
+0017d878,CmbModel_Destroy
 0017ea7c,MessageMgr_DrawWindow
 0017eafc,LayoutDrawManager_Draw
 0017eb24,Message_ParseText
@@ -112,17 +116,26 @@ vaddr,name
 001d85a0,MessagePrinter_Reset
 001d862c,MessagePrinter_Start
 001d8e78,EffectSs_Delete
+001dace8,Heap_Free
 001dae18,Inventory_SlotAmmoIndex
+001de154,FileJob_Delete
+001df978,Heap_Alloc
 001e11ac,UiWidget_SetVisible
 001e9da8,Player_ActionElegy
 001ecc48,WaterBox_GetSurface
 001ee25c,Camera_FreeCameraOn
+001ee4b4,ModelScene_Remove
 001ef018,Message_CloseTextbox
+001f1108,Room_FinishRequest
+001f1990,FileJobs_Submit
+001f19e8,ModelScene_Get
 001f3b68,CutsceneManager_GetCurrent
 001f3bc4,Player_AutoJump
+001f5120,Room_Request
 001f55cc,Object_GetSlot
 001f57b8,Motion_Get
 001f74f8,Player_ActionGoronRoll
+001fd6f4,ModelScene_Add
 001fe904,SkelAnime_DrawOpa
 001ff708,Player_ActionFastSwim
 002004d4,Sfx_PlaySystem
@@ -130,6 +143,7 @@ vaddr,name
 00203150,CutsceneManager_Start
 0020420c,Player_SetCsAction
 00204430,Player_Update
+0020a9dc,FileJob_Create
 0020e684,Inventory_ChangeAmmo
 0020e804,CutsceneManager_Stop
 002106d8,Player_HandleExits
@@ -204,6 +218,7 @@ vaddr,name
 0049dc28,HintStone_Update
 004b0128,Pictograph_IsOn
 004cfb0c,CutsceneHandler_StartScript
+004dd538,Room_AddModel
 004e5fac,EnSeaIcepoint_Draw
 00539598,Boss03_Death
 00547718,Inventory_IsMapVisible
@@ -337,6 +352,7 @@ vaddr,name
 006f79dc,gFileSelectUiScreen
 006f7fbc,gTitleUiScreen
 006f7fdc,gLapTimeUiScreen
+006f8180,gFileJobs
 0071b000,gLayoutDrawManager
 00727598,gModelDrawManager
 00728198,gMinimapMarkerQuads
@@ -345,6 +361,7 @@ vaddr,name
 0072a0ee,gTouchButtonsPressed
 0072f060,gScheduleData
 0072f5bc,gUiScreenContext
+0072f7f0,gGameHeap
 007751d8,gCommonData
 0078a8a4,sCutsceneCameraInfo
 00796244,gEffectSsActive

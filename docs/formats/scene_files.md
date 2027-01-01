@@ -93,3 +93,15 @@ The collision under them is coarser than the drawn ramp in most scenes: in `z2_k
 triangles cover the flight and reach 14 units past the drawn ramp's side; in `z2_yadoya` no
 sloped collision triangle stays within 30 units of the drawn flight. Only `z2_danpei`,
 `z2_miturin` and `z2_tenmon_dai` have collision triangles that lie on the drawn ramps.
+
+### How a room comes in (Room_Request, 0x1F5330)
+`Play_Init` (0x12A7D4) only queues six steps, which run over the next frames and wait for file jobs: the scene's `_info.zsi` and `_info.gar` are
+asked for first, and the fifth step asks for the spawn's room and sleeps until it is in. In play a door asks for the next room the same way:
+`Room_Request` moves the room in play (`PlayState` +0xC260) to the previous one's place (+0xC2C4), makes a file job for the room's path
+(0x34 bytes each, the scene's list at +0xC4D4) and returns; `Room_FinishRequest` (0x1F1318), each update, runs the file's commands once the job is done.
+Until the change is finished (0x227D64) both rooms are drawn.
+- A file job is `FileJob_Create` (path copied), a key at +0xC, `FileJobs_Submit`; done at +0x18, the file at +0x14, a negative +8 for none.
+- The mesh command (0x50C808) gives each model to `Room_AddModel` (0x4DD3F0): a `CmbModel` is made from the CMB, `ModelScene_Add` puts it
+  in the picture and the entry's centre is the translation at +0x24, +0x34 and +0x44 of what that returns. It stays drawn until `ModelScene_Remove`.
+- A room taken out keeps its models and file for two more updates (the lists at +0xC344 on) before they are freed; `Play_Destroy` frees them at once.
+- `Play_Destroy` (0x14C83C) deletes a room's job still running with `FileJob_Delete`.
