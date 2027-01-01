@@ -166,6 +166,10 @@ while `Inventory_IsMapVisible(sceneNum)` (0x5475A8: `SaveData.scenesVisible`, Ti
 0x1CF20C (a dungeon) holds: a new file shows nothing in Termina Field until the scene's bit is set
 (mmmap4, mmmap7). `WEEK_EVENT_REGION_MAPS` is the Map screen's loupe and does not show it (mmmap3).
 
+Scene command 0x48ACC0 loads it: a 512 KB texture in the system's heap and two batches of quads, with nothing freed first.
+`Minimap_Destroy` (0x170494) gives all of it back and is called when play ends alone, so a command run again in the same play leaves a map behind
+each time (z3d-mods town50).
+
 ## The view icon
 
 The main touch screen's corner (`MainScreen`, `gUiScreens[UI_SCREEN_MAIN]`) holds three widgets

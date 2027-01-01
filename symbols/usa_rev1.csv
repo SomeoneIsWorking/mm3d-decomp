@@ -66,6 +66,7 @@ vaddr,name
 00169eb8,LayoutManager_FindId
 0016ea50,func_0016EBAC
 0016fb84,View_Apply
+00170338,Minimap_Destroy
 00170670,func_001707CC
 00171c44,Scene_UpdateRoomAnims
 00171ea8,TransitionFade_Draw
