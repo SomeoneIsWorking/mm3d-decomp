@@ -327,6 +327,8 @@ vaddr,name
 005c2858,ItemScreen_Prepare
 005c2bec,PresentPhotoScreen_Draw
 005d017c,Swkbd_Launch
+005e373c,MaterialDraw_Apply
+005ea250,MaterialQueue_Apply
 005ec308,AnimPlayer_Step
 005ef054,ModelList_Accept
 005f5290,OcarinaPlayLayout_Close

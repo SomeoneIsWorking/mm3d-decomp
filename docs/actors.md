@@ -54,6 +54,21 @@ starts (+0xBC) by stepping it back to 0 with `Math_StepToF`, by his speed times 
 and not 0x2, `floorBgId` is 0x32). Running at 5.5 over steps 8 high, one each third tick, he is drawn
 rising 0, 3.7 and 3.7, and 0.7 with the next. `Player_Update` updates Kafei too, who has his own two.
 
+## Fading
+`Actor_Draw` (0x1829A4) draws an actor see-through while bit 3 of its draw flags (`ACTOR_DRAW_FLAGS`, +0x20) is set and its
+count (`ACTOR_FADE`) is under its length (`ACTOR_FADE_LENGTH`, 0 for 10): in the actor's draw state (`ACTOR_DRAW_STATE`) it puts
+count / length as the alpha of colour 3 (0x1E4C9C, 0x1E4F64), turns blending on for all its materials (+6, 0x1B670C) and +0x4F6
+off (0x1B6740), and its shadow gets the same alpha. At the full length it turns blending off again. Flag 0x20 of `Actor.flags`
+draws it whole whatever the count.
+
+Turning blending on leaves each material its own factors: `MaterialDraw_Apply` (0x5E35CC) and `MaterialQueue_Apply` (0x5EA0E0)
+only write 1 over the material's own "on" (`MATERIAL_BLEND_ON`) for the call of 0x167AB8 and put it back. So an actor fades only
+where its materials multiply colour 3 in and blend by their alpha, which those of people do; those of a shop's door and the
+carnival's balloon do not, and stay whole.
+
+`Actor_DrawAll` (0x1751F0) keeps the count: one more each draw after an actor came into view, one less while it goes out, whole
+at once for one in view before unless `ACTOR_FADE_HELD` is set. Read from the code.
+
 ## Skeletons
 `SkelAnime_DrawOpa` (0x1FEB14, 315 call sites) is OoT3D's: it queues the skeleton's model in a
 deferred list through 0x20AB34, called at +0x48 (`SKELANIME_DRAW_OPA_QUEUE_CALL`) with the

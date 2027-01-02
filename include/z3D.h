@@ -1740,6 +1740,25 @@ extern void* gSceneCommandHandlers[0x20]; // 0x00692758: int32_t (*)(char* file,
 #define SCENE_COMMAND_OBJECTS 0x0B // +1 the count, +4 s16 ids
 #define OBJECT_CTX_PERSISTENT 0x1 // u8: the first slots, which no room's list changes
 #define ACTOR_OBJECT_SLOT 0x1E // s8
+// How an actor is drawn, and its fade (docs/actors.md "Fading").
+#define ACTOR_FLAG_DRAWN_WHOLE 0x20 // Actor.flags: drawn wherever the view is, and whole whatever its fade
+#define ACTOR_DRAW_FLAGS 0x20 // u8
+#define ACTOR_DRAW_FADES 0x08
+#define ACTOR_DRAW_STATE 0x17C // what its models' materials are drawn with
+#define ACTOR_FADE 0x1EE // u8: updates in view, up to the length
+#define ACTOR_FADE_LENGTH 0x1EF // u8, 0 for 10
+#define ACTOR_FADE_HELD 0x1F0 // u8: not 0, Actor_DrawAll does not take it as whole
+// MaterialDraw_Apply's and MaterialQueue_Apply's hand-over of a material's blending (docs/actors.md "Fading"), from their
+// starts: `mov r0, r2` before the call of 0x167AB8 with the command buffer and the blending.
+#define MATERIAL_DRAW_BLEND 0x64
+#define MATERIAL_QUEUE_BLEND 0x9C
+#define MATERIAL_DRAWER_STATE 0x10 // the draw state, in the object of either
+#define MATERIAL_BLEND_SIZE 0x1C
+#define MATERIAL_BLEND_ON 0x4          // u8
+#define MATERIAL_BLEND_SOURCE 0x6      // u8 each: the PICA's factors, colour's source and target, alpha's source and target
+#define MATERIAL_BLEND_EQUATION 0xA    // u8 each: colour's, alpha's
+#define MATERIAL_BLEND_COLOUR 0xC      // RGBA8, the constant of the factors 10 to 13
+#define DRAW_STATE_COLOURS 0x4 // u8 in the draw state: a bit for each colour set in place of the materials' own
 #define ACTOR_ENTRY_SIZE 0x10 // a room's list, command 1: s16 id and flags first
 #define SCENE_COMMAND_ACTORS 0x01 // +1 the count
 #define ACTOR_ENTRY_ID_MASK 0x1FFF
