@@ -265,6 +265,7 @@ vaddr,name
 0058cf5c,HintStone_Idle
 0058d8d4,ObjWarpstone_ClosedIdle
 0058f1f4,ObjRaillift_Move
+00595090,MapScreen_UpdateSoaring
 00596c20,MapScreen_Draw
 0059a3d8,MainScreen_OnButton
 0059a874,MainScreen_UpdateButtons

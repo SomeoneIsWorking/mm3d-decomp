@@ -548,8 +548,10 @@ the x of `slide_gauge_g` go back to the game's each frame, by an animation it se
 first and the children's places of all stay as set (z3d-mods mm-map).
 
 The Song of Soaring opens the same screen to choose an owl statue: 0x1D7B70 sets `soaring` (+0x78E)
-as the song ends and 0x59A54C clears it. `soarAsked` (+0x78F) is set as a statue is picked
-(0x595120) and the message window asks "Soar to ...?". Read live: 0 and 0 on the ordinary map, 1
+as the song ends and 0x59A54C clears it. `MapScreen_UpdateSoaring` (0x595090: screen, context, whether the
+touch screen is touched; s0 and s1 the place) moves `soarChosen` (+0x74F) among the statues woken: with the pad by
+a table of eight ways a statue (0x620613), and while touched to the one nearest to the touch, their places at +0x1630,
+12 bytes each. A sets `soarAsked` (+0x78F; 0x595120) and the message window asks "Soar to ...?". Read live: 0 and 0 on the ordinary map, 1
 and 0 while choosing, 1 and 1 at the question (z3d-mods mm-peek). While `soaring`, `page` shows its
 group `disp_wing_g`: the instructions, their text in `e_wing_message_g` and their box in
 `message_window00`, over the map while the page is drawn on the top screen and still up during the

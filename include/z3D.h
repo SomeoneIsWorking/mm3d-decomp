@@ -1267,13 +1267,18 @@ typedef struct MapScreen {
     /* 0x018 */ struct UiLayout* page; // a MapPageLayout: the loupe or the arrows, A's button, the place name, Return
     /* 0x01C */ struct UiLayout* info; // a MapInfoLayout: the top screen's place name and X's prompt
     /* 0x020 */ struct UiLayout* titleBar; // the top screen's, on layout queue 2
-    /* 0x024 */ char unk_024[0x738];
+    /* 0x024 */ char unk_024[0x72B];
+    /* 0x74F */ uint8_t soarChosen; // the owl statue the Song of Soaring's arrow is at, 0 to 9
+    /* 0x750 */ char unk_750[0xC];
     /* 0x75C */ float loupeX; // the touch point, x clamped to 244
     /* 0x760 */ float loupeY;
     /* 0x764 */ char unk_764[0x2A];
     /* 0x78E */ uint8_t soaring; // 1 while the Song of Soaring's choice is up, 0 on the ordinary map
     /* 0x78F */ uint8_t soarAsked; // 1 while it asks "Soar to ...?"
 } MapScreen; // size = 0x79A (at least)
+// Where MapScreen_UpdateSoaring has the statue nearest to a touch and compares it with soarChosen.
+#define MAP_SCREEN_UPDATE_SOARING_TOUCH 0x460
+#define MAP_SCREEN_UPDATE_SOARING_COLUMN 0x3F8 // where it takes the touch's column by 1.25, to the top screen's
 
 // The Ocarina screen (gUiScreens[UI_SCREEN_OCARINA], docs/ocarina.md). OcarinaScreen_Draw queues
 // touchBackground on 4, then on 5 playLayout on "Play your instrument" (a tail call), or listLayout
