@@ -125,6 +125,9 @@ again in the frames A is held (`txt-mm-p7`).
 Live, the carpenter in South Clock Town (message 0x61B, 67 characters, no codes but the last
 wait): the state is printing for 46 frames, `shown` rising to 67, then the last wait.
 
+- The letters are laid out at once, a box at a time; `MessageWindow_Update` (0x606A90) ends by writing how
+  many are printed to the text's +0x308, and only so many are drawn.
+
 ## Checking it
 z3d-mods' Quick Text calls the printer's `instantOn` before every update in which the state is
 printing (its `patch/mm3d/quick_text.cpp`). The carpenter's 67 characters are then all shown

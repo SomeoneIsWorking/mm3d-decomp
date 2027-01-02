@@ -496,6 +496,24 @@ neither path reads MM3D's private offset. The N64
 `pz_gakkiwait` and `pz_gakki_demo` have no independent typed N64 animation
 identity.
 
+## The Great Fairy's Mask
+
+Addresses are of the 1.0 code. `Player_UpdateFairyHair` (0x213358: play, player, the head's matrix),
+called in the player's draw at 0x2029D0, steps three strands of three joints at player + 0x12AF0,
+0x54 bytes a strand and 0x1C a joint: place +0, speed +0xC, pitch +0x18 and yaw +0x1A. It steps none
+while `Play_CheckPlayer(play, 0x12)` (0x1AF43C) is set: `stateFlags1` 0x4000 or `stateFlags2`
+0x8000000. Joint 0 is on the head: its roots at 0x692308 in the head's own units, x forward, y down,
+z across (back 174, -1269, -1; sides 401, -729, -701 and 699), with the same three 100 further back
+after them, which give the way the hair grows. The segments are 16.8 and 30 long, their limits
+5000 each way and 8000 by 12000 (0x692350, seven words a joint). With 0x08 in play + 0x20B5, a stray
+fairy near, the strands float, and each joint sheds `EffectSsKiraKira_SpawnDispersed` (0x22CB00)
+every third tick. 0x213D20 puts the joints back as the mask (player + 0x20B, 11) is put on.
+
+`PlayerFairyHair_PlaceBone` (0x5B6284, in the table at 0x63A520: an object with the player at +4, the
+bone, the matrix) places the mask model's bones 1 to 6, two a strand in the order back, left, right:
+each turns by the difference of its two joints' angles, and the second of a strand lies 1680 along
+the first. The matrix is the parent's, in the world. The model is drawn with the hair straight back.
+
 ## PlayerModelType mesh corpus
 
 For later hand-selector work, the pointer array at `0x0069159c` maps the typed

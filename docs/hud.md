@@ -95,6 +95,10 @@ Link's word is chosen in 0x218644. Standing with nothing to do, the button turns
 over (0x1EA6F4): the word is Put Away while she is out or he holds a weapon, once that has been so for 20
 updates, and none while she is not.
 
+`Player_TryTatl` (0x1EA6F4), one of the routines Link's actions try in turn for a pressed button, is what does it, standing or
+walking: where he would roll it rolls, else it puts away a held weapon, else turns the flag over. While `ACTOR_CTX_TATL_HOVERS`
+has an actor she stays over that one, the flag turned over or not.
+
 ## The B button
 `PlayBActionIcon_Update` (0x5FA3F8, `PlayHud.bActionIcon`) runs the B button, read from its code:
 - its ring is always drawn at `PlayState.bButtonAlpha`; for "nothing" (`textNum` 10) it is empty;

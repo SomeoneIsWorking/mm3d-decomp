@@ -106,6 +106,7 @@ vaddr,name
 00195520,PlayHud_Update
 001963c8,Message_DispatchControlCode
 001adb90,Message_ShouldAdvance
+001af43c,Play_CheckPlayer
 001b049c,OLib_AddVecGeoToVec3f
 001b4ee8,Save_Checksum
 001b6e34,PlayHud_DrawTimers
@@ -141,6 +142,7 @@ vaddr,name
 001e13f8,Sfx_Stop
 001e477c,Archive_Destroy
 001e9fb8,Player_ActionElegy
+001ea6f4,Player_TryTatl
 001eb078,Player_StepFormChange
 001eb27c,Player_ActionFormChange
 001ec38c,Player_ActionFormChangeEnd
@@ -174,6 +176,7 @@ vaddr,name
 0020ea14,CutsceneManager_Stop
 002108e8,Player_HandleExits
 002118c8,Player_ResetLook
+00213358,Player_UpdateFairyHair
 002185c8,Input_CStickNeutral
 00219610,Motion_Update
 00219d54,GameClock_Get
@@ -202,6 +205,7 @@ vaddr,name
 00229470,Math_CosS
 002294a8,Math_SinS
 0022a6d8,Actor_Kill
+0022cb00,EffectSsKiraKira_SpawnDispersed
 0022cff0,Math_StepToF
 0022e3c8,Room_Release
 00231038,Player_StepGetItem
@@ -307,6 +311,7 @@ vaddr,name
 005b4e84,ScheduleData_SetAlarm
 005b4efc,ScheduleData_ClearAlarm
 005b587c,LapTimeScreen_Draw
+005b6284,PlayerFairyHair_PlaceBone
 005b821c,FileSelectScreen_UpdateStart
 005b8ea4,FileSelectScreen_AskName
 005ba0dc,FileSelectScreen_Draw
@@ -335,6 +340,7 @@ vaddr,name
 00601e98,ItemIcon_SetCount
 00601fa0,MessageIcon_Cell
 006047cc,Message_UpdateOcarina
+00606a90,MessageWindow_Update
 00607584,MessagePrinter_InstantOff
 00607604,MessagePrinter_InstantOn
 006076dc,MessagePrinter_Delay

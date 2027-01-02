@@ -1746,6 +1746,10 @@ extern void* gSceneCommandHandlers[0x20]; // 0x00692758: int32_t (*)(char* file,
 #define ACTOR_CTX_CLEARED_TEMP 0x25C
 #define ACTOR_CTX_COLLECTED 0x260 // u32[4], the last three gone with the scene
 #define ACTOR_CTX_TARGET_PLACE 0x120 // Vec3f, where Tatl hovers
+#define ACTOR_CTX_TATL_HOVERS 0x158 // Actor*, what she hovers over by herself (a sign, a person), or null
+#define PLAY_STRAY_FAIRY_NEAR 0x20B5 // u8 in the play state; the Great Fairy's Mask's hair floats
+#define STRAY_FAIRY_NEAR 0x08
+#define PLAY_CHECK_HAIR_STILL 0x12 // Play_CheckPlayer: the mask's hair is not stepped
 #define COMMON_SCENE_FLAGS 0x13764 // by Play_GetOriginalSceneNum
 #define SCENE_FLAGS_SIZE 0x14 // u32 chests, switches[2], cleared, collected
 #define CAMERA_PLAYER_PLACE 0xA8 // PosRot, where he was at the camera's last update
@@ -1991,6 +1995,7 @@ extern void* gRegs; // 0x66889C
 #define TEXT_GLYPHS 0x2FC
 #define TEXT_GLYPH_COUNT 0x300
 #define TEXT_GLYPH_ROOM 0x304
+#define TEXT_SHOWN 0x308 // s32, how many of the glyphs are drawn
 #define TEXT_GLYPH_SIZE 0x3C
 #define TEXT_GLYPH_WIDTH 0x0C
 #define TEXT_GLYPH_X 0x14
@@ -2370,6 +2375,8 @@ extern uint8_t gSoundSystem[]; // 0x007C1704
 #define MESSAGE_WINDOW_ANSWER 0x430 // u8, 0 the first
 #define MESSAGE_WINDOW_CURSOR 0x318 // UiWidget*, beside the answer it is on: MessageText_LineY plus 8
 #define MESSAGE_WINDOW_TEXT 0x364 // the laid-out text
+// Where MessageWindow_Update ends by writing how many of its text's glyphs are printed to TEXT_SHOWN.
+#define MESSAGE_WINDOW_UPDATE_SHOWN 0x614
 #define MESSAGE_TEXT_ANSWER_LINE 0x2D4 // s32, the first answer's line in the box
 #define MESSAGE_TEXT_ANSWERS 0x2D8 // s32, how many answers the text asks for, 0 none
 #endif
