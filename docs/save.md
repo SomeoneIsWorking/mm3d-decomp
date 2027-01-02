@@ -105,6 +105,10 @@ sits at entry + 8, so Termina Field's entry (0x2A) is the one at 0x69FD3C whose 
 - Entries 0x0B to 0x0D, 0x0F, 0x2E and 0x37 are unused: no spawns, no name.
 - `EntranceInfo.scene` is negative for some scenes (Majora's lair -0x0B, Woodfall Temple -0x1B,
   the four dungeons and the boss rooms among them); its absolute value is the `gSceneTable` index.
+- File select's plate names the place of a file by `gEntrancePlaceTexts` (0x620808, read by 0x593E4C, called at 0x5BA208
+  with the file's `CommonData.entrance` >> 9, or 0x6C on day 0): a message number by entrance scene, 0x100 to 0x155, or
+  0x1A0 ("?") for one without a name. Two are no place's: 0x0A (`KAKUSIANA`, the grottos) has 0x0A, "You got a Recovery
+  Heart!", and 0x23 (`Z2_YOUSEI_IZUMI`) has 0x23, "You traded for a Large Quiver!". The game saves in neither.
 - Entry 0x0E (`SPOT00`, entrance 0x1C00) is the opening's, scene -0x08.
 
 z3d-mods' Debug menu names its warps by these entries and checks each against this table in the

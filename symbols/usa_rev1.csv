@@ -349,6 +349,7 @@ vaddr,name
 00607838,MessagePrinter_Delay
 00612308,ItemIcon_ItemOf
 00613e68,Play_ClockStopped
+00620808,gEntrancePlaceTexts
 00620d64,gOcarinaListSongs
 00626c54,gUpgradeShifts
 00626cfc,gItemSlots

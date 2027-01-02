@@ -1657,6 +1657,8 @@ typedef struct SceneTableEntry {
 extern SceneTableEntry gSceneTable[SCENE_TABLE_COUNT]; // 0x0069B340
 // Entrance scenes by entrance >> ENTRANCE_SCENE_SHIFT (docs/save.md "Entrances").
 extern SceneEntranceTableEntry gSceneEntranceTable[ENTRANCE_SCENE_COUNT]; // 0x0069FB44
+// The message that names each entrance scene on a file's plate (docs/save.md "Entrances").
+extern const s16 gEntrancePlaceTexts[ENTRANCE_SCENE_COUNT]; // 0x00620808
 
 // A file read in the background (docs/formats/scene_files.md "How a room comes in"): made by
 // FileJob_Create(path), given to gFileJobs by FileJobs_Submit, polled at FILE_JOB_DONE, ended by
